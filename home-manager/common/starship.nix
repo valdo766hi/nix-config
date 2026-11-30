@@ -3,11 +3,10 @@
 in {
   programs.starship = {
     enable = true;
-    enableFishIntegration = false;
 
     settings = {
       add_newline = true;
-      format = "$directory${"$"}{custom.dir_endcap}$git_branch$git_status${"$"}{fill}$time\n\n$character";
+      format = "$directory\${custom.dir_endcap}$git_branch$git_status\${fill}$time\n\n$character";
 
       character = {
         error_symbol = "[❯](bold fg:${p.red}) ";

@@ -23,5 +23,8 @@
     };
   };
 in {
-  home.file.".codex/config.toml".source = tomlFormat.generate "codex-config.toml" codexConfig;
+  home.file = {
+    ".codex/AGENTS.md".source = ../agent-instructions.md;
+    ".codex/config.toml".source = tomlFormat.generate "codex-config.toml" codexConfig;
+  };
 }

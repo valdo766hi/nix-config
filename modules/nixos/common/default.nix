@@ -48,8 +48,6 @@ in {
     ];
   };
 
-  networking.hosts = {};
-
   time.timeZone = "Asia/Jakarta";
   i18n.defaultLocale = "en_US.UTF-8";
 
@@ -62,10 +60,6 @@ in {
   };
 
   programs.firefox.enable = true;
-  programs.direnv = {
-    enable = true;
-    nix-direnv.enable = true;
-  };
   # Use nixpkgs' maintained package; the niri-flake package currently expects
   # a removed libdisplay-info compatibility input.
   programs.niri = {
@@ -112,10 +106,8 @@ in {
     vim
     wget
     curl
-    alacritty
     openvpn
     pritunl-client
-    devenv
     uv
   ];
 

@@ -8,9 +8,6 @@
   home.shell.enableNushellIntegration = false;
   programs.nushell.enable = true;
   programs.nushell.loadSessionVariables = true;
-  programs.nushell.shellAliases = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-    bjg = ''echo "I use NixOS, BTW"'';
-  };
 
   # macOS uses these paths when the launching shell has no XDG variables.
   home.file = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
@@ -33,7 +30,9 @@
   '';
 
   programs.nushell.envFile.text = ''
-    $env.TERM = "xterm-256color"
+    if ($env.TERM? | default "" | is-empty) {
+      $env.TERM = "xterm-256color"
+    }
 
     def --env _path_prepend [p: string] {
       if not ($p | path exists) {
@@ -49,9 +48,6 @@
       $env.PATH = ($parts | prepend $p | uniq)
     }
 
-    _path_prepend ($env.HOME | path join ".npm-global" "bin")
-    $env.NPM_CONFIG_PREFIX = ($env.HOME | path join ".npm-global")
-
     ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
       _path_prepend "/opt/homebrew/sbin"
       _path_prepend "/opt/homebrew/bin"
@@ -65,11 +61,7 @@
   '';
 
   programs.nushell.configFile.text = ''
-    const secrets = "${
-      if pkgs.stdenv.hostPlatform.isLinux
-      then "~/.config/shell-secrets.env"
-      else "/run/secrets/rendered/shell-secrets"
-    }"
+    const secrets = "/run/secrets/rendered/shell-secrets"
 
     def --env envsource [file: path] {
       if not ($file | path exists) {
@@ -111,20 +103,6 @@
 
     if ($secrets | path exists) {
       envsource $secrets | ignore
-    }
-
-    def --env rebuild [] {
-      cd ($env.HOME | path join ".config" "nix")
-      ${
-      if pkgs.stdenv.hostPlatform.isLinux
-      then "sudo nixos-rebuild switch --flake .#thinker"
-      else "sudo darwin-rebuild switch --flake .#Rivaldos-MacBook-Pro"
-    }
-    }
-
-    def --env update-flake [] {
-      cd ($env.HOME | path join ".config" "nix")
-      nix flake update
     }
   '';
 }

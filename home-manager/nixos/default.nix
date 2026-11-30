@@ -26,7 +26,6 @@
   ];
   programs.alacritty = {
     enable = true;
-    package = null;
     settings.font.normal.family = "Maple Mono";
   };
   programs.zen-browser.enable = true;

@@ -1,36 +1,25 @@
 {...}: {
   imports = [
-    ./atuin.nix
-    ./bat.nix
-    ./changes-report.nix
     ./claude-code/default.nix
+    ./cli.nix
     ./codex/default.nix
     ./dotfiles.nix
-    ./eza.nix
-    ./fonts.nix
     ./git.nix
-    ./ghostty.nix
     ./herdr.nix
-    ./hunk.nix
-    ./kitty.nix
     ./lazygit.nix
-    ./nh.nix
-    ./nix-index.nix
-    ./opencode/default.nix
-    ./pi/default.nix
-    ./pig/default.nix
-    ./nvf/default.nix
+    ./nix-tools.nix
     ./nushell.nix
+    ./nvf/default.nix
+    ./opencode/default.nix
     ./packages.nix
     ./palette.nix
+    ./pi/default.nix
+    ./pig/default.nix
     ./shell.nix
-    ./ssh.nix
     ./starship.nix
-    ./tmux.nix
+    ./terminals.nix
     ./yazi/default.nix
-    ./zoxide.nix
   ];
 
   home.file.".gemini/GEMINI.md".source = ./agent-instructions.md;
-  home.file.".codex/AGENTS.md".source = ./agent-instructions.md;
 }

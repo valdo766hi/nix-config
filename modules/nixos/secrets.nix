@@ -32,7 +32,6 @@
         owner = "rivaldo";
         group = "users";
         mode = "0400";
-        path = "/home/rivaldo/.config/shell-secrets.env";
       };
 
       "ssh-config" = {

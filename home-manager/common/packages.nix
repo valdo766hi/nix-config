@@ -23,7 +23,10 @@
     pandoc
     ripgrep
     antigravity-ide
+    devenv
+    local.helix-mono
     local.rtk
+    maple-mono.truetype
     nixd
     fd
     hunk
