@@ -7,6 +7,7 @@
     ./codex/default.nix
     ./dotfiles.nix
     ./eza.nix
+    ./fonts.nix
     ./git.nix
     ./ghostty.nix
     ./herdr.nix

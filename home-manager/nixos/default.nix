@@ -14,6 +14,8 @@
     ./winapps.nix
   ];
 
+  fonts.fontconfig.enable = true;
+
   home.homeDirectory = lib.mkDefault "/home/rivaldo";
   home.packages = with pkgs; [
     ghostty

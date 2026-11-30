@@ -1,7 +1,6 @@
 {lib, ...}: {
   imports = [
     ../home.nix
-    ./fonts.nix
     ./omniwm
   ];
 
