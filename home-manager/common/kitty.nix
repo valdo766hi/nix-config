@@ -6,10 +6,7 @@
   programs.kitty = {
     enable = true;
     themeFile = "Catppuccin-Mocha";
-    font = {
-      name = "JetBrains Mono";
-      package = pkgs.jetbrains-mono;
-    };
+    font.name = "Maple Mono";
     shellIntegration.enableFishIntegration = true;
     settings = {
       shell = lib.getExe pkgs.fish;

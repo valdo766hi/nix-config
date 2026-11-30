@@ -62,6 +62,7 @@ in {
       jqOperation = "$dynamic * $static";
       path = "${config.xdg.configHome}/herdr-app/settings.json";
       staticSettings = pkgs.writeText "herdr-app-settings.json" (builtins.toJSON {
+        font = "Maple Mono";
         font_size = 12;
         theme = "catppuccin-mocha";
         appearance = "dark";
