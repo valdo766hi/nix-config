@@ -104,12 +104,13 @@ in {
       defaultTools = ["+codemode"];
       compaction.enabled = true;
       packages = [
-        "npm:pi-lens@4.5.0"
+        "npm:pi-lens@4.5.3"
         # npm:pi-mcp-adapter@5.0.0 (unquoted so pi-package-update skips it)
         "git:github.com/algal/pi-openai-server-compaction@8a3de2f3b0c178fdd6f73f2f94172dfc3943e466"
-        "git:github.com/dmmulroy/pi-claude-cli@31e02ea41081b99a6e2f1903eec6c53abad82103"
-        "npm:@plannotator/pi-extension@0.28.66"
-        "npm:pi-subagents@0.88.1"
+        "git:github.com/dmmulroy/pi-claude-cli@5597d6d705d95c5791dd97c939309e625094a4de"
+        "npm:@plannotator/pi-extension@0.29.8"
+        "npm:pi-subagents@0.90.0"
+        # The published YOLO overlay requires permission-system <40.
         "npm:@gotgenes/pi-permission-system@39.1.2"
         "npm:@valdo766hi/pi-fast@0.1.5"
         "npm:@valdo766hi/pi-footer@0.3.0"

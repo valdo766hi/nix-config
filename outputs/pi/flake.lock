@@ -60,11 +60,11 @@
         "nixpkgs-darwin-x64": "nixpkgs-darwin-x64"
       },
       "locked": {
-        "lastModified": 1794822603,
-        "narHash": "sha256-BHzcHMMsMlNnJnpwtey5rEQK64jRptjEzknDvACrsnE=",
+        "lastModified": 1795956645,
+        "narHash": "sha256-xUM/uXyt5nyU/V5+rULmEfuVelXyVeyFdYRTy6Ou8pI=",
         "owner": "earendil-works",
         "repo": "pi",
-        "rev": "9bd70ea1d044c57d412fef6d23ba53afb976dd80",
+        "rev": "04261649196f05fad10aa1aa76b505f499e7dad2",
         "type": "github"
       },
       "original": {
