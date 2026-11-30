@@ -140,7 +140,6 @@
       };
 
       darwinModules = {
-        aerospace = ./modules/darwin/aerospace/default.nix;
         common = ./modules/darwin/common/default.nix;
         homebrew = ./modules/darwin/homebrew/default.nix;
         omniwm = ./modules/darwin/omniwm/default.nix;
@@ -156,6 +155,6 @@
 
       formatter = forAllSystems (system: pkgsFor.${system}.alejandra);
 
-      checks = import ./outputs/checks.nix {inherit inputs pkgsFor;};
+      checks = import ./outputs/checks.nix {inherit inputs forAllSystems pkgsFor homes;};
     };
 }

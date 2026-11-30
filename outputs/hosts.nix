@@ -25,7 +25,6 @@ in {
   };
 
   darwinConfigurations."Rivaldos-MacBook-Pro" = nix-darwin.lib.darwinSystem {
-    system = "aarch64-darwin";
     inherit specialArgs;
     modules = [
       ../hosts/darwin/configuration.nix

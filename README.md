@@ -14,7 +14,7 @@ adapting it, review usernames, home directories, hardware, and secret paths.
 | `Rivaldos-MacBook-Pro` | `aarch64-darwin` · nix-darwin | OmniWM |
 
 Both hosts share nvf Neovim, Nushell/Fish, Starship, Yazi, LazyGit, Pi, and RTK.
-Noctalia is an optional Linux shell; AeroSpace is an inactive macOS alternative.
+Noctalia is an optional Linux shell.
 
 ## Try it
 

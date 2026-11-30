@@ -160,17 +160,5 @@ in {
       fi
       mv "$temp_file" "$config"
     fi
-
-    # These three servers were previously managed here; leave other MCPs alone.
-    config="$HOME/.claude.json"
-    if [ -f "$config" ]; then
-      if ${pkgs.jq}/bin/jq empty "$config" >/dev/null 2>&1; then
-        temp_file="$(${pkgs.coreutils}/bin/mktemp "$config.XXXXXX")"
-        ${pkgs.jq}/bin/jq 'del(.mcpServers.context7, .mcpServers.exa, .mcpServers.github)' "$config" > "$temp_file"
-        mv "$temp_file" "$config"
-      else
-        echo "warning: skipping invalid Claude Code state: $config" >&2
-      fi
-    fi
   '';
 }

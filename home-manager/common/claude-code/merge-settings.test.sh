@@ -29,10 +29,7 @@ if [[ $# -gt 0 ]]; then
       valid) printf '{"custom":true}\n' > "$fixture/.claude/settings.json" ;;
       invalid) printf '{invalid\n' > "$fixture/.claude/settings.json" ;;
     esac
-    printf '{"custom":true,"mcpServers":{"context7":{},"exa":{},"github":{},"keep":{"url":"https://example.invalid"}}}\n' > "$fixture/.claude.json"
-    chmod 600 "$fixture/.claude.json"
     (umask 022; HOME="$fixture" bash "$fixture_script")
-    jq -e '.custom and (.mcpServers | keys == ["keep"])' "$fixture/.claude.json" > /dev/null
     if [[ "$settings" == invalid ]]; then
       [[ $(< "$fixture/.claude/settings.json") == '{invalid' ]]
     else
@@ -43,12 +40,10 @@ import pathlib
 import stat
 import sys
 home = pathlib.Path(sys.argv[1])
-paths = [home / ".claude.json"]
 if sys.argv[2] != "invalid":
-    paths.append(home / ".claude/settings.json")
-for path in paths:
+    path = home / ".claude/settings.json"
     assert stat.S_IMODE(path.stat().st_mode) == 0o600, path
-assert sorted(p.name for p in home.iterdir()) == [".claude", ".claude.json"]
+assert [p.name for p in home.iterdir()] == [".claude"]
 assert [p.name for p in (home / ".claude").iterdir()] == ["settings.json"]
 PY
   done

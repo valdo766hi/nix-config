@@ -18,7 +18,6 @@
 | [Niri](NIRI_KEYBINDINGS.md) | Active Linux bindings, DMS, and optional Noctalia |
 | [OmniWM keybindings](OMNIWM_KEYBINDINGS.md) | Active macOS manager and managed shortcuts |
 | [OmniWM updates](OMNIWM_UPDATES.md) | Pinned cask, schema changes, restart, and recovery |
-| [AeroSpace](AEROSPACE_KEYBINDINGS.md) | Inactive alternative; not imported by the current Mac host |
 
 ## Agents and tools
 

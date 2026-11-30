@@ -120,7 +120,6 @@ isolation for a hard credential or deletion boundary.
 
 Home Manager selects the published package in
 [`home-manager/common/pi/default.nix`](../home-manager/common/pi/default.nix).
-The repository's local `extensions/yolo/yolo.ts` is not the loaded implementation.
 
 The 0.1.7 release is validated with Pi 1.0.0 and permission-system 39.0.2;
 this is why the permission-system pin was upgraded from 37.0.0. Versions 33–38
