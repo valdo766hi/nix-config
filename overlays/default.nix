@@ -2,6 +2,7 @@
 # nixpkgs has its own `rtk` and an unrelated `pig` (Apache Pig).
 {inputs}: final: _prev: {
   local = {
+    helix-mono = final.callPackage ../pkgs/helix-mono {};
     pig = final.callPackage ../pkgs/pig {};
     plannotator = final.callPackage ../pkgs/plannotator {};
     rtk = final.callPackage ../pkgs/rtk {};
