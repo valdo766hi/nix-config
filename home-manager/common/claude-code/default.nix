@@ -139,26 +139,31 @@ in {
         '';
     };
 
-  home.activation.claudeCodeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    set -euo pipefail
-    config="$HOME/.claude/settings.json"
-    temp_file=""
-    trap '${pkgs.coreutils}/bin/rm -f "$temp_file"' EXIT
+  home.activation.claudeCodeSettings = lib.hm.dag.entryAfter ["linkGeneration"] ''
+    (
+      set -euo pipefail
+      if [[ -v DRY_RUN ]]; then
+        exit 0
+      fi
 
-    if [ -f "$config" ] && ! ${pkgs.jq}/bin/jq empty "$config" >/dev/null 2>&1; then
-      echo "warning: skipping invalid Claude Code settings: $config" >&2
-    else
+      config="$HOME/.claude/settings.json"
+      if [[ -s "$config" ]] && ! ${pkgs.jq}/bin/jq -es 'length == 1 and (.[0] | type == "object")' "$config" >/dev/null 2>&1; then
+        echo "warning: skipping invalid Claude Code settings: $config" >&2
+        exit 0
+      fi
+
       temp_file="$(${pkgs.coreutils}/bin/mktemp "$config.XXXXXX")"
+      trap '${pkgs.coreutils}/bin/rm -f "$temp_file"' EXIT
       merge() {
         ${pkgs.jq}/bin/jq --slurpfile managed ${settings} \
           --from-file ${./merge-settings.jq} > "$temp_file"
       }
-      if [ -f "$config" ]; then
+      if [[ -s "$config" ]]; then
         merge < "$config"
       else
-        ${pkgs.coreutils}/bin/printf '{}\n' | merge
+        printf '{}\n' | merge
       fi
-      mv "$temp_file" "$config"
-    fi
+      ${pkgs.coreutils}/bin/mv "$temp_file" "$config"
+    )
   '';
 }

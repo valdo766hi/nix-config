@@ -46,6 +46,7 @@
       assert equal $env.STARSHIP_SHELL "nu" "Starship was not initialized"
       assert equal ($env.PROMPT_COMMAND | describe) "closure" "Missing Starship prompt"
       assert equal $env.NPM_CONFIG_PREFIX "${cfg.home.homeDirectory}/.npm-global" "env.nu was not loaded"
+      assert (not ($env.ATUIN_SESSION? | is-empty)) "Atuin was not initialized"
       assert equal (which z | get 0.type) "alias" "Zoxide was not initialized"
       assert ((do $env.PROMPT_COMMAND | ansi strip | str trim) != "")
       print "nushell startup test passed"
@@ -59,11 +60,14 @@
       export XDG_DATA_HOME="$HOME/.local/share"
       export STARSHIP_CONFIG="$HOME/starship.toml"
       export TERM=xterm-256color
-      mkdir -p "$HOME/.npm-global/bin" "$XDG_CONFIG_HOME/nushell"
+      autoload="$XDG_DATA_HOME/nushell/vendor/autoload"
+      mkdir -p "$HOME/.npm-global/bin" "$XDG_CONFIG_HOME/nushell" "$autoload"
       printf 'format = "$character"\n' > "$STARSHIP_CONFIG"
       cp ${configFiles."${cfg.programs.nushell.configDir}/config.nu".source} "$XDG_CONFIG_HOME/nushell/config.nu"
       cp ${configFiles."${cfg.programs.nushell.configDir}/env.nu".source} "$XDG_CONFIG_HOME/nushell/env.nu"
-      ${cfg.home.activation.nushellInit.data}
+      ${testPkgs.lib.concatMapStringsSep "\n" (name: ''
+        ln -s ${cfg.xdg.dataFile."nushell/vendor/autoload/${name}.nu".source} "$autoload/${name}.nu"
+      '') ["starship" "atuin" "zoxide"]}
 
       # Test startup without trying to read the host's sops-managed secrets.
       substituteInPlace "$XDG_CONFIG_HOME/nushell/config.nu" \

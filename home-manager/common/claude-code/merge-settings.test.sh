@@ -22,30 +22,49 @@ jq -e '.custom and .statusLine.type == "command" and (.hooks.PostToolUse | lengt
 printf '{}\n' | merge | jq -e '.hooks.PreToolUse | length == 1' > /dev/null
 if [[ $# -gt 0 ]]; then
   fixture_script="$1"
-  for settings in valid invalid missing; do
+  for settings in valid empty missing invalid whitespace array null multiple; do
     fixture="$tmp/$settings"
     mkdir -p "$fixture/.claude"
+    config="$fixture/.claude/settings.json"
     case "$settings" in
-      valid) printf '{"custom":true}\n' > "$fixture/.claude/settings.json" ;;
-      invalid) printf '{invalid\n' > "$fixture/.claude/settings.json" ;;
+      valid) printf '{"custom":true}\n' > "$config" ;;
+      empty) : > "$config" ;;
+      invalid) printf '{invalid\n' > "$config" ;;
+      whitespace) printf ' \n' > "$config" ;;
+      array) printf '[]\n' > "$config" ;;
+      null) printf 'null\n' > "$config" ;;
+      multiple) printf '{}\n{}\n' > "$config" ;;
     esac
-    (umask 022; HOME="$fixture" bash "$fixture_script")
-    if [[ "$settings" == invalid ]]; then
-      [[ $(< "$fixture/.claude/settings.json") == '{invalid' ]]
-    else
-      jq -e '.model and .statusLine.type == "command"' "$fixture/.claude/settings.json" > /dev/null
+
+    expected_files=
+    if [[ -f "$config" ]]; then
+      cp "$config" "$tmp/before.json"
+      expected_files=settings.json
     fi
-    python3 - "$fixture" "$settings" <<'PY'
+    HOME="$fixture" DRY_RUN= bash "$fixture_script"
+    [[ $(ls -A "$fixture/.claude") == "$expected_files" ]]
+    if [[ -n "$expected_files" ]]; then
+      cmp "$tmp/before.json" "$config"
+    fi
+
+    (umask 022; HOME="$fixture" bash "$fixture_script")
+    case "$settings" in
+      valid|empty|missing)
+        jq -es 'length == 1 and (.[0] | .model and .statusLine.type == "command")' "$config" > /dev/null
+        if [[ "$settings" == valid ]]; then
+          jq -e '.custom == true' "$config" > /dev/null
+        fi
+        python3 - "$config" <<'PY'
 import pathlib
 import stat
 import sys
-home = pathlib.Path(sys.argv[1])
-if sys.argv[2] != "invalid":
-    path = home / ".claude/settings.json"
-    assert stat.S_IMODE(path.stat().st_mode) == 0o600, path
-assert [p.name for p in home.iterdir()] == [".claude"]
-assert [p.name for p in (home / ".claude").iterdir()] == ["settings.json"]
+path = pathlib.Path(sys.argv[1])
+assert stat.S_IMODE(path.stat().st_mode) == 0o600, path
 PY
+        ;;
+      *) cmp "$tmp/before.json" "$config" ;;
+    esac
+    [[ $(ls -A "$fixture/.claude") == settings.json ]]
   done
 fi
 printf 'Claude settings merge tests passed\n'

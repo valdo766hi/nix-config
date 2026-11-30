@@ -3,8 +3,16 @@
   pkgs,
   lib,
   ...
-}: {
-  # Keep the existing vendor autoload files as the single integration owner.
+}: let
+  autoload = pkgs.runCommand "nushell-vendor-autoload" {} ''
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME" "$out"
+    ${lib.getExe config.programs.starship.package} init nu > "$out/starship.nu"
+    ${lib.getExe config.programs.atuin.package} init nu > "$out/atuin.nu"
+    ${lib.getExe config.programs.zoxide.package} init nushell > "$out/zoxide.nu"
+  '';
+in {
+  # Keep vendor autoload as the single integration owner.
   home.shell.enableNushellIntegration = false;
   programs.nushell.enable = true;
   programs.nushell.loadSessionVariables = true;
@@ -19,15 +27,9 @@
       config.lib.file.mkOutOfStoreSymlink "${config.xdg.dataHome}/nushell/vendor/autoload";
   };
 
-  home.activation.nushellInit = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    set -euo pipefail
-
-    mkdir -p "$HOME/.config/nushell" "$HOME/.local/share/nushell/vendor/autoload"
-
-    ${pkgs.starship}/bin/starship init nu > "$HOME/.local/share/nushell/vendor/autoload/starship.nu"
-    ${config.programs.atuin.package}/bin/atuin init nu > "$HOME/.local/share/nushell/vendor/autoload/atuin.nu"
-    ${pkgs.zoxide}/bin/zoxide init nushell > "$HOME/.local/share/nushell/vendor/autoload/zoxide.nu"
-  '';
+  xdg.dataFile = lib.genAttrs (map (name: "nushell/vendor/autoload/${name}.nu") ["starship" "atuin" "zoxide"]) (path: {
+    source = "${autoload}/${baseNameOf path}";
+  });
 
   programs.nushell.envFile.text = ''
     if ($env.TERM? | default "" | is-empty) {
