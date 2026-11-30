@@ -109,8 +109,14 @@ local ok, err = xpcall(function()
   local terminal = snacks.terminal(nil, { interactive = false })
   assert(vim.api.nvim_win_get_config(terminal.win).relative == "", "Fish terminal must remain a split")
   local terminal_buf = terminal.buf
-  assert(rawget(_G, "ResizeFishTerminal"), "missing terminal resize helper")(-100)
+  local shrink = assert(vim.fn.maparg("<leader>t-", "n", false, true).callback, "missing <leader>t- callback")
+  local grow = assert(vim.fn.maparg("<leader>t+", "n", false, true).callback, "missing <leader>t+ callback")
+  for _ = 1, 10 do
+    shrink()
+  end
   assert(vim.api.nvim_win_get_height(terminal.win) == 5, "terminal resize minimum failed")
+  grow()
+  assert(vim.api.nvim_win_get_height(terminal.win) == 10, "terminal resize grow failed")
   terminal:hide()
   assert(terminal:buf_valid(), "hiding a terminal killed its buffer")
   assert(snacks.terminal(nil, { interactive = false }).buf == terminal_buf, "terminal was not reused")

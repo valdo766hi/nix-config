@@ -6,8 +6,26 @@
 }: let
   inherit (lib.generators) mkLuaInline;
 
-  mkKeymaps = mode: mappings:
-    lib.mapAttrsToList (key: mapping: mapping // {inherit key mode;}) mappings;
+  mkKeymaps = mode:
+    lib.mapAttrsToList (key: spec:
+      (
+        if builtins.isList spec
+        then {
+          action = builtins.elemAt spec 0;
+          desc = builtins.elemAt spec 1;
+        }
+        else spec
+      )
+      // {inherit key mode;});
+
+  resizeTerminal = delta: ''
+    function()
+      local term = require('snacks').terminal.get(nil, {create = false})
+      if term and term:win_valid() then
+        vim.api.nvim_win_set_height(term.win, math.max(5, vim.api.nvim_win_get_height(term.win) + ${toString delta}))
+      end
+    end
+  '';
 in {
   vim = {
     package = pkgs.neovim-unwrapped;
@@ -77,12 +95,8 @@ in {
         lazygit
         diffutils
       ])
-      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-        pkgs.wl-clipboard
-      ]
-      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-        pkgs.pngpaste
-      ];
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [pkgs.wl-clipboard]
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [pkgs.pngpaste];
 
     diagnostics = {
       enable = true;
@@ -269,7 +283,6 @@ in {
     };
 
     snippets.luasnip.enable = true;
-
     autopairs.nvim-autopairs.enable = true;
 
     git.gitsigns = {
@@ -352,13 +365,11 @@ in {
         {
           name = "fzf";
           packages = [pkgs.vimPlugins.telescope-fzf-native-nvim];
-          setup = {
-            fzf = {
-              fuzzy = true;
-              override_generic_sorter = true;
-              override_file_sorter = true;
-              case_mode = "smart_case";
-            };
+          setup.fzf = {
+            fuzzy = true;
+            override_generic_sorter = true;
+            override_file_sorter = true;
+            case_mode = "smart_case";
           };
         }
       ];
@@ -388,165 +399,55 @@ in {
 
     keymaps =
       (mkKeymaps "n" {
-        "<leader>ff" = {
-          action = "<cmd>lua require('fff').find_files()<CR>";
-          desc = "Find files (fff)";
-        };
-        "<leader>fg" = {
-          action = "<cmd>lua require('fff').live_grep()<CR>";
-          desc = "Live grep (fff)";
-        };
-        "<leader>fo" = {
-          action = "<cmd>Telescope oldfiles<CR>";
-          desc = "Recent files";
-        };
+        "<leader>ff" = ["<cmd>lua require('fff').find_files()<CR>" "Find files (fff)"];
+        "<leader>fg" = ["<cmd>lua require('fff').live_grep()<CR>" "Live grep (fff)"];
+        "<leader>fo" = ["<cmd>Telescope oldfiles<CR>" "Recent files"];
+        "<leader>fc" = ["<cmd>lua require('fff').live_grep_under_cursor()<CR>" "Search word under cursor"];
+        "<leader>f/" = ["<cmd>Telescope current_buffer_fuzzy_find<CR>" "Search current buffer"];
 
-        "<leader>fc" = {
-          action = "<cmd>lua require('fff').live_grep_under_cursor()<CR>";
-          desc = "Search word under cursor";
-        };
-        "<leader>f/" = {
-          action = "<cmd>Telescope current_buffer_fuzzy_find<CR>";
-          desc = "Search current buffer";
-        };
+        "<leader>e" = ["<cmd>lua require('oil').toggle_float()<CR>" "Toggle file explorer"];
+        "-" = ["<cmd>Oil<CR>" "Open parent directory"];
 
-        "<leader>e" = {
-          action = "<cmd>lua require('oil').toggle_float()<CR>";
-          desc = "Toggle file explorer";
-        };
-        "-" = {
-          action = "<cmd>Oil<CR>";
-          desc = "Open parent directory";
-        };
+        "<C-h>" = ["<C-w>h" "Move to left window"];
+        "<C-j>" = ["<C-w>j" "Move to bottom window"];
+        "<C-k>" = ["<C-w>k" "Move to top window"];
+        "<C-l>" = ["<C-w>l" "Move to right window"];
 
-        "<C-h>" = {
-          action = "<C-w>h";
-          desc = "Move to left window";
-        };
-        "<C-j>" = {
-          action = "<C-w>j";
-          desc = "Move to bottom window";
-        };
-        "<C-k>" = {
-          action = "<C-w>k";
-          desc = "Move to top window";
-        };
-        "<C-l>" = {
-          action = "<C-w>l";
-          desc = "Move to right window";
-        };
+        "<S-l>" = ["<cmd>bnext<CR>" "Next buffer"];
+        "<S-h>" = ["<cmd>bprevious<CR>" "Previous buffer"];
 
-        "<S-l>" = {
-          action = "<cmd>bnext<CR>";
-          desc = "Next buffer";
-        };
-        "<S-h>" = {
-          action = "<cmd>bprevious<CR>";
-          desc = "Previous buffer";
-        };
+        "<leader>bd" = ["<cmd>lua require('snacks').bufdelete()<CR>" "Delete buffer without closing splits"];
+        "<leader>u" = ["<cmd>UndotreeToggle<CR>" "Browse undo history"];
+        "<C-d>" = ["<C-d>zz" "Scroll down and center"];
+        "<C-u>" = ["<C-u>zz" "Scroll up and center"];
+        "n" = ["nzzzv" "Next match and center"];
+        "N" = ["Nzzzv" "Previous match and center"];
+        "]d" = ["<cmd>lua vim.diagnostic.jump({count = 1, float = true})<CR>" "Next diagnostic"];
+        "[d" = ["<cmd>lua vim.diagnostic.jump({count = -1, float = true})<CR>" "Previous diagnostic"];
+        "]q" = ["<cmd>cnext<CR>zz" "Next quickfix item"];
+        "[q" = ["<cmd>cprevious<CR>zz" "Previous quickfix item"];
+        "<leader>cd" = ["<cmd>lua vim.diagnostic.open_float()<CR>" "Line diagnostics"];
+        "<leader>cq" = ["<cmd>lua vim.diagnostic.setqflist()<CR>" "Diagnostics in quickfix"];
+        "<leader>cf" = ["<cmd>lua require('conform').format({async = true, lsp_format = 'fallback'})<CR>" "Format buffer (manual)"];
+        "<leader>cs" = ["<cmd>lua vim.lsp.buf.signature_help()<CR>" "Signature help"];
+        "gD" = ["<cmd>lua vim.lsp.buf.declaration()<CR>" "Go to declaration"];
+        "gI" = ["<cmd>Telescope lsp_implementations<CR>" "Go to implementation"];
+        "gy" = ["<cmd>Telescope lsp_type_definitions<CR>" "Go to type definition"];
 
-        "<leader>bd" = {
-          action = "<cmd>lua require('snacks').bufdelete()<CR>";
-          desc = "Delete buffer without closing splits";
-        };
-        "<leader>u" = {
-          action = "<cmd>UndotreeToggle<CR>";
-          desc = "Browse undo history";
-        };
-        "<C-d>" = {
-          action = "<C-d>zz";
-          desc = "Scroll down and center";
-        };
-        "<C-u>" = {
-          action = "<C-u>zz";
-          desc = "Scroll up and center";
-        };
-        "n" = {
-          action = "nzzzv";
-          desc = "Next match and center";
-        };
-        "N" = {
-          action = "Nzzzv";
-          desc = "Previous match and center";
-        };
-        "]d" = {
-          action = "<cmd>lua vim.diagnostic.jump({count = 1, float = true})<CR>";
-          desc = "Next diagnostic";
-        };
-        "[d" = {
-          action = "<cmd>lua vim.diagnostic.jump({count = -1, float = true})<CR>";
-          desc = "Previous diagnostic";
-        };
-        "]q" = {
-          action = "<cmd>cnext<CR>zz";
-          desc = "Next quickfix item";
-        };
-        "[q" = {
-          action = "<cmd>cprevious<CR>zz";
-          desc = "Previous quickfix item";
-        };
-        "<leader>cd" = {
-          action = "<cmd>lua vim.diagnostic.open_float()<CR>";
-          desc = "Line diagnostics";
-        };
-        "<leader>cq" = {
-          action = "<cmd>lua vim.diagnostic.setqflist()<CR>";
-          desc = "Diagnostics in quickfix";
-        };
-        "<leader>cf" = {
-          action = "<cmd>lua require('conform').format({async = true, lsp_format = 'fallback'})<CR>";
-          desc = "Format buffer (manual)";
-        };
-        "<leader>cs" = {
-          action = "<cmd>lua vim.lsp.buf.signature_help()<CR>";
-          desc = "Signature help";
-        };
-        "gD" = {
-          action = "<cmd>lua vim.lsp.buf.declaration()<CR>";
-          desc = "Go to declaration";
-        };
-        "gI" = {
-          action = "<cmd>Telescope lsp_implementations<CR>";
-          desc = "Go to implementation";
-        };
-        "gy" = {
-          action = "<cmd>Telescope lsp_type_definitions<CR>";
-          desc = "Go to type definition";
-        };
+        "<Esc>" = ["<cmd>nohlsearch<CR>" "Clear search highlight"];
+        "J" = ["mzJ`z" "Join lines and keep cursor"];
+        "Q" = ["<nop>" "Disable Ex mode"];
+        "<leader>s" = [":%s/\\<<C-r><C-w>\\>/<C-r><C-w>/gI<Left><Left><Left>" "Substitute word under cursor"];
 
-        "<Esc>" = {
-          action = "<cmd>nohlsearch<CR>";
-          desc = "Clear search highlight";
-        };
-        "J" = {
-          action = "mzJ`z";
-          desc = "Join lines and keep cursor";
-        };
-        "Q" = {
-          action = "<nop>";
-          desc = "Disable Ex mode";
-        };
-        "<leader>s" = {
-          action = ":%s/\\<<C-r><C-w>\\>/<C-r><C-w>/gI<Left><Left><Left>";
-          desc = "Substitute word under cursor";
-        };
-
-        "<leader>gg" = {
-          action = "<cmd>lua require('snacks').lazygit()<CR>";
-          desc = "Open LazyGit in floating terminal";
-        };
-
-        "<leader>tt" = {
-          action = "<cmd>lua require('snacks').terminal()<CR>";
-          desc = "Toggle fish terminal";
-        };
+        "<leader>gg" = ["<cmd>lua require('snacks').lazygit()<CR>" "Open LazyGit in floating terminal"];
+        "<leader>tt" = ["<cmd>lua require('snacks').terminal()<CR>" "Toggle fish terminal"];
         "<leader>t+" = {
-          action = "function() ResizeFishTerminal(5) end";
+          action = resizeTerminal 5;
           lua = true;
           desc = "Increase terminal height";
         };
         "<leader>t-" = {
-          action = "function() ResizeFishTerminal(-5) end";
+          action = resizeTerminal (-5);
           lua = true;
           desc = "Decrease terminal height";
         };
@@ -561,70 +462,26 @@ in {
           desc = "Close fish terminal";
         };
 
-        "gd" = {
-          action = "<cmd>Telescope lsp_definitions<CR>";
-          desc = "Go to definition";
-        };
+        "gd" = ["<cmd>Telescope lsp_definitions<CR>" "Go to definition"];
         # Neovim's native gr* prefix stays intact (grn, gra, gri, grt); a bare gr would wait timeoutlen.
-        "grr" = {
-          action = "<cmd>Telescope lsp_references<CR>";
-          desc = "Show references";
-        };
-        "K" = {
-          action = "<cmd>lua vim.lsp.buf.hover()<CR>";
-          desc = "Show hover";
-        };
-        "<leader>rn" = {
-          action = "<cmd>lua vim.lsp.buf.rename()<CR>";
-          desc = "Rename symbol";
-        };
-        "<leader>ca" = {
-          action = "<cmd>lua vim.lsp.buf.code_action()<CR>";
-          desc = "Code action";
-        };
+        "grr" = ["<cmd>Telescope lsp_references<CR>" "Show references"];
+        "K" = ["<cmd>lua vim.lsp.buf.hover()<CR>" "Show hover"];
+        "<leader>rn" = ["<cmd>lua vim.lsp.buf.rename()<CR>" "Rename symbol"];
+        "<leader>ca" = ["<cmd>lua vim.lsp.buf.code_action()<CR>" "Code action"];
       })
       ++ (mkKeymaps "x" {
-        "J" = {
-          action = ":m '>+1<CR>gv=gv";
-          desc = "Move selection down";
-        };
-        "K" = {
-          action = ":m '<-2<CR>gv=gv";
-          desc = "Move selection up";
-        };
-        "<leader>p" = {
-          action = ''"_dP'';
-          desc = "Paste without replacing yank register";
-        };
-        "<leader>fc" = {
-          action = "<cmd>lua require('fff').live_grep_under_cursor()<CR>";
-          desc = "Search selection";
-        };
-        "<" = {
-          action = "<gv";
-          desc = "Indent left";
-        };
-        ">" = {
-          action = ">gv";
-          desc = "Indent right";
-        };
+        "J" = [":m '>+1<CR>gv=gv" "Move selection down"];
+        "K" = [":m '<-2<CR>gv=gv" "Move selection up"];
+        "<leader>p" = [''"_dP'' "Paste without replacing yank register"];
+        "<leader>fc" = ["<cmd>lua require('fff').live_grep_under_cursor()<CR>" "Search selection"];
+        "<" = ["<gv" "Indent left"];
+        ">" = [">gv" "Indent right"];
       });
-
-    luaConfigRC.fish-terminal = ''
-      function ResizeFishTerminal(delta)
-        local term = require('snacks').terminal.get(nil, {create = false})
-        if term and term:win_valid() then
-          vim.api.nvim_win_set_height(term.win, math.max(5, vim.api.nvim_win_get_height(term.win) + delta))
-        end
-      end
-    '';
 
     visuals.indent-blankline = {
       enable = true;
       setupOpts = {
-        indent = {
-          char = "│";
-        };
+        indent.char = "│";
         scope = {
           enabled = true;
           show_start = true;
@@ -646,38 +503,22 @@ in {
       nix = {
         enable = true;
         lsp.servers = ["nixd"];
-        format.enable = true;
-        extraDiagnostics.enable = true;
       };
 
       rust = {
         enable = true;
-        lsp.enable = true;
         extensions.crates-nvim.enable = true;
+        # Disabled by default when Rust LSP is enabled.
         format.enable = true;
       };
 
       lua = {
         enable = true;
-        lsp.enable = true;
         extensions.lazydev.enable = true;
-        format.enable = true;
-        extraDiagnostics.enable = true;
       };
 
-      bash = {
-        enable = true;
-        lsp.enable = true;
-        format.enable = true;
-        extraDiagnostics.enable = true;
-      };
-
-      typescript = {
-        enable = true;
-        lsp.enable = true;
-        format.enable = true;
-        extraDiagnostics.enable = true;
-      };
+      bash.enable = true;
+      typescript.enable = true;
 
       tsx = {
         enable = true;
@@ -687,20 +528,12 @@ in {
       markdown = {
         enable = true;
         lsp.enable = false;
-        format = {
-          enable = true;
-          type = ["rumdl"];
-        };
-        extraDiagnostics = {
-          enable = true;
-          types = ["rumdl"];
-        };
+        format.type = ["rumdl"];
+        extraDiagnostics.types = ["rumdl"];
       };
 
       python = {
         enable = true;
-        lsp.enable = true;
-        format.enable = true;
         extraDiagnostics.enable = false; # Project-specific type checkers belong in dev shells.
       };
 
@@ -714,10 +547,7 @@ in {
         format.type = ["prettier"];
       };
 
-      yaml = {
-        enable = true;
-        lsp.enable = true;
-      };
+      yaml.enable = true;
 
       toml = {
         enable = true;
