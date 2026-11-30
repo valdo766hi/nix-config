@@ -45,6 +45,7 @@ npm/git packages on first launch, requiring network access, then caches them in
 separate from your normal `~/.pi/agent`; use `/login` to authenticate and provide
 `CONTEXT7_API_KEY` / `EXA_API_KEY` in your environment for MCP.
 See [portable Pi](home-manager/common/pi/scripts/README.md#portable-pi).
+The root flake also exports Herdr as `nix run github:valdo766hi/nix-config#herdr`.
 
 `nix run .#pig` still uses mutable settings and authentication in `~/.pig`; it
 does not install Home Manager settings. [PiG is currently chat-only](docs/PIG.md),

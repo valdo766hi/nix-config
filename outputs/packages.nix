@@ -9,6 +9,7 @@
   inherit (pkgs.local) rtk;
 in {
   inherit rtk;
+  inherit (pkgs) herdr;
   home-manager = inputs.home-manager.packages.${system}.home-manager;
   default = rtk;
   neovim = configuredApps.mkNeovim {
@@ -23,7 +24,7 @@ in {
     package = home.config.programs.lazygit.package;
     configFile = home.config.home.file."${home.config.xdg.configHome}/lazygit/config.yml".source;
   };
-  pi = import ./pi {inherit inputs pkgs home;};
+  pi = import ./pi {inherit configuredApps pkgs home;};
   pig = configuredApps.mkPiG {
     package = pkgs.local.pig;
   };
