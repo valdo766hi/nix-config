@@ -65,6 +65,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Keep until screen sharing and PolicyKit prompts are verified on thinker.
     niri = {
       url = "github:sodiboo/niri-flake";
       inputs.nixpkgs.follows = "nixpkgs";

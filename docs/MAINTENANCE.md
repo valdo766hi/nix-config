@@ -127,6 +127,10 @@ changes, or host-managed secrets.
 Quit OmniWM before replacing its app bundle, then [reopen it](OMNIWM_UPDATES.md#restart-without-updating).
 Restart long-running editors and agents after changing their packages.
 
+On `thinker`, after switching to the built-in Niri module, log back into Niri
+and test screen sharing in a browser and a graphical PolicyKit prompt. Keep the
+`niri` flake input available for rollback until both work.
+
 ## Roll back manually
 
 Inspect your generations and identify the intended recovery point first.
@@ -157,9 +161,11 @@ before attempting a cask downgrade.
   Do not apply a blanket recursive `chown` or `chmod` to `~/.config`.
 - **Nushell lacks Starship on macOS:** open a new `nu` after activation. The
   [module](../home-manager/common/nushell.nix) manages XDG config and the
-  `~/Library/Application Support/nushell` fallback, plus vendor-autoload
-  initialization for Starship, Atuin, and Zoxide. Do not add duplicate init
-  commands.
+  `~/Library/Application Support/nushell` fallback, plus store-backed
+  vendor-autoload scripts for Starship, Atuin, and Zoxide. On the first switch,
+  integrated Home Manager backs up the three old generated files; for standalone
+  activation, pass `-b hm-bak` or move the old files aside first. Do not add
+  duplicate init commands.
 - **Cache settings disagree:** keep [`caches.nix`](../caches.nix) and the literal
   `flake.nix` `nixConfig` values synchronized. Darwin trusts only `root`; do not
   grant extra daemon trust just to use a configured cache.

@@ -1,14 +1,6 @@
-{
-  inputs,
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   caches = import ../../../caches.nix;
 in {
-  imports = [
-    inputs.niri.nixosModules.niri
-  ];
-
   nixpkgs = {
     config = {
       allowUnfree = true;
@@ -60,12 +52,6 @@ in {
   };
 
   programs.firefox.enable = true;
-  # Use nixpkgs' maintained package; the niri-flake package currently expects
-  # a removed libdisplay-info compatibility input.
-  programs.niri = {
-    enable = true;
-    package = pkgs.niri;
-  };
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
