@@ -4,39 +4,23 @@
   ...
 }: let
   piPackage = inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.pi;
+  configuredApps = import ../../../pkgs/configured-apps {
+    inherit pkgs;
+    inherit (pkgs) lib;
+  };
 
-  # Pi is launched from shells that contain provider and Git credentials. Keep
-  # only the credentials required by the configured MCP servers and providers.
-  piLauncher = pkgs.writeShellApplication {
+  piLauncher = configuredApps.mkCleanEnvWrapper {
     name = "pi";
-    runtimeInputs = [pkgs.coreutils];
-    text = ''
-      exec env -i \
-        HOME="$HOME" \
-        USER="''${USER:-$(id -un)}" \
-        PI_CODING_AGENT_DIR="''${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}" \
-        PI_OPENAI_SERVER_COMPACTION_RATIO="''${PI_OPENAI_SERVER_COMPACTION_RATIO:-}" \
-        TMPDIR=/tmp \
-        SSH_AUTH_SOCK="''${SSH_AUTH_SOCK:-}" \
-        PATH="$PATH" \
-        TERM="''${TERM:-xterm-256color}" \
-        LANG="''${LANG:-}" \
-        LC_ALL="''${LC_ALL:-}" \
-        XDG_CONFIG_HOME="''${XDG_CONFIG_HOME:-$HOME/.config}" \
-        XDG_DATA_HOME="''${XDG_DATA_HOME:-$HOME/.local/share}" \
-        XDG_STATE_HOME="''${XDG_STATE_HOME:-$HOME/.local/state}" \
-        XDG_CACHE_HOME="''${XDG_CACHE_HOME:-$HOME/.cache}" \
-        XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-}" \
-        DBUS_SESSION_BUS_ADDRESS="''${DBUS_SESSION_BUS_ADDRESS:-}" \
-        CONTEXT7_API_KEY="''${CONTEXT7_API_KEY:-}" \
-        EXA_API_KEY="''${EXA_API_KEY:-}" \
-        GEMINI_API_KEY="''${GEMINI_API_KEY:-}" \
-        TYPESAFE_API_KEY="''${TYPESAFE_API_KEY:-}" \
-        OPENCODE_API_KEY="''${OPENCODE_GO_API_KEY:-}" \
-        PI_TELEMETRY=0 \
-        PI_SKIP_VERSION_CHECK=1 \
-        ${piPackage}/bin/pi "$@"
-    '';
+    package = piPackage;
+    extraEnv = [
+      ''USER="''${USER:-$(id -un)}"''
+      ''PI_CODING_AGENT_DIR="''${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"''
+      ''PI_OPENAI_SERVER_COMPACTION_RATIO="''${PI_OPENAI_SERVER_COMPACTION_RATIO:-}"''
+      "TMPDIR=/tmp"
+      ''SSH_AUTH_SOCK="''${SSH_AUTH_SOCK:-}"''
+      ''TYPESAFE_API_KEY="''${TYPESAFE_API_KEY:-}"''
+      "PI_SKIP_VERSION_CHECK=1"
+    ];
   };
 
   skillSecCheck = pkgs.writeShellApplication {
