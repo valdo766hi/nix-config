@@ -32,7 +32,9 @@ nix run .#neovim
 | `Space fF` / `Space fG` | Telescope file search / live grep |
 | `Space fc` | Search the word under the cursor, or the visual selection |
 | `Space f/` | Fuzzy search the current buffer |
-| `Space fb` / `Space fo` | Open buffers / recent files |
+| `Space fb` / `Space fo` | Open buffers (most recent first; `d`/`Ctrl+d` closes) / recent files |
+| `Space fm` | Modified Git files (Telescope) |
+| `Space bb` / `Space bp` | Switch to last file / pick open buffer from the top bar |
 | `Space fs` / `Space fw` | Document / workspace symbols via Telescope |
 | `Space fd` | Search diagnostics |
 | `Space fr` / `Space fh` | Resume Telescope / search help |
@@ -51,7 +53,7 @@ Ghostty and Kitty (`:checkhealth snacks` for troubleshooting).
 | Key / example | Action |
 |---------------|--------|
 | `Ctrl+h/j/k/l` | Move between splits |
-| `Shift+h/l` | Previous / next buffer |
+| `Shift+h/l` | Previous / next open buffer in the top bar |
 | `Space bd` | Delete a buffer while preserving splits; unsaved changes prompt |
 | `Ctrl+d/u` | Half-page scroll, then center the cursor |
 | `n` / `N` | Next / previous match, centered and unfolded |

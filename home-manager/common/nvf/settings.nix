@@ -320,6 +320,7 @@ in {
         findFiles = "<leader>fF";
         liveGrep = "<leader>fG";
         buffers = "<leader>fb";
+        gitStatus = "<leader>fm";
         helpTags = "<leader>fh";
         resume = "<leader>fr";
         lspDocumentSymbols = "<leader>fs";
@@ -327,6 +328,14 @@ in {
         diagnostics = "<leader>fd";
       };
       setupOpts = {
+        pickers.buffers = {
+          sort_mru = true;
+          sort_lastused = true;
+          mappings = {
+            i."<C-d>" = mkLuaInline "require('telescope.actions').delete_buffer";
+            n."d" = mkLuaInline "require('telescope.actions').delete_buffer";
+          };
+        };
         defaults = {
           path_display = ["smart"];
           sorting_strategy = "ascending";
@@ -383,6 +392,21 @@ in {
     };
 
     statusline.lualine.enable = true;
+    tabline.nvimBufferline = {
+      enable = true;
+      setupOpts.options.numbers = "none";
+      mappings = {
+        cycleNext = "<S-l>";
+        cyclePrevious = "<S-h>";
+        pick = "<leader>bp";
+        closeCurrent = null;
+        moveNext = null;
+        movePrevious = null;
+        sortByDirectory = null;
+        sortByExtension = null;
+        sortById = null;
+      };
+    };
     visuals.fidget-nvim.enable = true;
     visuals.nvim-web-devicons.enable = true;
 
@@ -413,9 +437,7 @@ in {
         "<C-k>" = ["<C-w>k" "Move to top window"];
         "<C-l>" = ["<C-w>l" "Move to right window"];
 
-        "<S-l>" = ["<cmd>bnext<CR>" "Next buffer"];
-        "<S-h>" = ["<cmd>bprevious<CR>" "Previous buffer"];
-
+        "<leader>bb" = ["<cmd>e #<CR>" "Switch to last file"];
         "<leader>bd" = ["<cmd>lua require('snacks').bufdelete()<CR>" "Delete buffer without closing splits"];
         "<leader>u" = ["<cmd>UndotreeToggle<CR>" "Browse undo history"];
         "<C-d>" = ["<C-d>zz" "Scroll down and center"];

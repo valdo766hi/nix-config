@@ -6,7 +6,7 @@ local ok, err = xpcall(function()
   assert(vim.o.laststatus == 3 and vim.o.winborder == "rounded")
   assert(vim.fn.maparg(" ff", "n"):find("fff", 1, true), "FFF mapping was overridden")
   assert(vim.fn.maparg("<C-h>", "n") == "<C-W>h", "window navigation was overridden")
-  for _, key in ipairs({ " cf", " bd", " tt", " gg", " 1" }) do
+  for _, key in ipairs({ " cf", " bb", " bd", " bp", " fm", " tt", " gg", " 1", "<S-h>", "<S-l>" }) do
     assert(vim.fn.maparg(key, "n") ~= "", "missing mapping: " .. key)
   end
 
@@ -30,7 +30,7 @@ local ok, err = xpcall(function()
 
   require("lz.n").trigger_load("nvim-web-devicons")
   assert(require("nvim-web-devicons").get_icon("init.lua", "lua"), "file icons are missing")
-  for _, name in ipairs({ "mini.ai", "nvim-surround", "lazydev", "oil", "conform" }) do
+  for _, name in ipairs({ "mini.ai", "nvim-surround", "lazydev", "oil", "conform", "bufferline" }) do
     assert(type(require(name)) == "table", "plugin did not load: " .. name)
   end
   local gitsigns = require("gitsigns")
@@ -104,6 +104,10 @@ local ok, err = xpcall(function()
     return table.concat(vim.api.nvim_buf_get_lines(image_buf, 0, -1, false)):match("%S") ~= nil
   end), "Telescope image preview failed")
   vim.api.nvim_win_close(image_win, true)
+
+  require("lz.n").trigger_load("telescope")
+  local buf_picker = require("telescope.config").pickers.buffers
+  assert(buf_picker and buf_picker.sort_mru and buf_picker.sort_lastused, "Telescope buffers picker must sort by MRU")
 
   local snacks = require("snacks")
   local terminal = snacks.terminal(nil, { interactive = false })
