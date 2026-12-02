@@ -2,7 +2,6 @@
 set -euo pipefail
 
 PI_NPM_DIR="${PI_NPM_DIR:-${PI_AGENT_DIR:-$HOME/.pi/agent}/npm}"
-FAST_URI_VERSION="${PI_FAST_URI_VERSION:-3.1.8}"
 TEMP_DIR=""
 AUDIT_OUTPUT=""
 
@@ -39,7 +38,6 @@ not prove that package code is safe or non-malicious.
 Environment:
   PI_AGENT_DIR         Override ~/.pi/agent
   PI_NPM_DIR           Override the npm directory directly
-  PI_FAST_URI_VERSION  Override the safe fast-uri override version
 
 Exit codes:
   0  No known vulnerabilities
@@ -53,18 +51,6 @@ require_tree() {
     fail "Pi npm package.json or package-lock.json not found in $PI_NPM_DIR"
     exit 2
   fi
-}
-
-apply_npm_overrides() {
-  local manifest="$1"
-  node - "$manifest" "$FAST_URI_VERSION" <<'NODE'
-const fs = require("fs");
-const [manifestPath, fastUriVersion] = process.argv.slice(2);
-const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-if (manifest.overrides?.["fast-uri"] === fastUriVersion) process.exit(0);
-manifest.overrides = {...(manifest.overrides || {}), "fast-uri": fastUriVersion};
-fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-NODE
 }
 
 run_audit() {
@@ -140,7 +126,6 @@ repair_installed() {
   local status
   require_tree
   info "Applying safe npm audit fixes to $PI_NPM_DIR"
-  apply_npm_overrides "$PI_NPM_DIR/package.json"
   set +e
   (cd "$PI_NPM_DIR" && npm audit fix --include=dev --ignore-scripts --legacy-peer-deps)
   status=$?
@@ -192,7 +177,6 @@ NODE
 
   TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/pi-package-audit.XXXXXX")"
   cp "$PI_NPM_DIR/package.json" "$PI_NPM_DIR/package-lock.json" "$TEMP_DIR/"
-  apply_npm_overrides "$TEMP_DIR/package.json"
 
   info "Simulating combined candidate set: ${normalized[*]}"
   info "Install scripts are disabled during the simulation"

@@ -15,7 +15,6 @@
     extraEnv = [
       ''USER="''${USER:-$(id -un)}"''
       ''PI_CODING_AGENT_DIR="''${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"''
-      ''PI_OPENAI_SERVER_COMPACTION_RATIO="''${PI_OPENAI_SERVER_COMPACTION_RATIO:-}"''
       "TMPDIR=/tmp"
       ''SSH_AUTH_SOCK="''${SSH_AUTH_SOCK:-}"''
       ''TYPESAFE_API_KEY="''${TYPESAFE_API_KEY:-}"''
@@ -51,14 +50,8 @@ in {
       source = ./extensions/pi-permission-system/config.json;
       force = true;
     };
-    ".pi/agent/openai-server-compaction.json".text = builtins.toJSON {
-      thresholdRatio = 1.0;
-    };
     ".pi/agent/plannotator.json".source = ./extensions/plannotator/config.json;
     ".pi/agent/pi-fff.json".text = builtins.toJSON {mode = "override";};
-    ".pi/agent/lazy-skill.json".text = builtins.toJSON {
-      routing = "adaptive";
-    };
     ".local/bin/pi-package-security-check" = {
       source = ./scripts/pi-package-security-check;
       executable = true;
@@ -71,8 +64,6 @@ in {
     ".pi/agent/APPEND_SYSTEM.md".source = ../agent-instructions.md;
   };
 
-  # Trial of Pi's built-in MCP; restore pi-mcp-adapter by re-enabling its
-  # package pin, -builtin:mcp, and ~/.config/mcp/mcp.json with these servers.
   home.file.".pi/agent/mcp.json".text = builtins.toJSON {
     mcpServers = {
       context7 = {
@@ -95,26 +86,31 @@ in {
 
     settings = {
       theme = "catppuccin-mocha";
+      quietStartup = "header";
       tuiMode = "fullscreen";
       fullscreenExitOutput = "resume-hint";
       defaultProvider = "openai-codex";
       defaultModel = "gpt-6.2-sol";
+      transport = "sse";
       hideThinkingBlock = true;
       defaultThinkingLevel = "high";
       defaultTools = ["+codemode"];
       compaction.enabled = true;
+      notices = {
+        cacheMisses = true;
+        compactionCosts = true;
+        reasoningDrops = true;
+      };
+      terminal.showTerminalProgress = true;
       packages = [
         "npm:pi-lens@4.5.3"
-        # npm:pi-mcp-adapter@5.0.0 (unquoted so pi-package-update skips it)
-        "git:github.com/algal/pi-openai-server-compaction@8a3de2f3b0c178fdd6f73f2f94172dfc3943e466"
         "git:github.com/dmmulroy/pi-claude-cli@b4102609d865b688cb2885e0c7dd73a3206f9b67"
         "npm:@plannotator/pi-extension@0.29.12"
         "npm:pi-subagents@0.90.0"
-        # The published YOLO overlay requires permission-system <40.
-        "npm:@gotgenes/pi-permission-system@39.1.2"
-        "npm:@valdo766hi/pi-fast@0.1.5"
-        "npm:@valdo766hi/pi-footer@0.3.0"
-        "npm:@valdo766hi/pi-yolo@0.1.9"
+        "npm:@gotgenes/pi-permission-system@46.1.0"
+        "npm:@valdo766hi/pi-fast@0.1.6"
+        "npm:@valdo766hi/pi-footer@0.3.1"
+        "npm:@valdo766hi/pi-yolo@0.2.0"
         "npm:@mtrojnar/pi-usage@0.2.1"
         "npm:@ff-labs/pi-fff@0.11.0"
       ];

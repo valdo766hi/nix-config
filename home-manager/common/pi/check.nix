@@ -21,8 +21,8 @@
       url = "https://registry.npmjs.org/${name}/-/${basename}-${version}.tgz";
       inherit hash;
     };
-  yolo = fetchPackage "@valdo766hi/pi-yolo" "sha512-tz794xz63VzY1opNgatnusg9ibuHyq/qK+ciT2CHhaxAXcaC2BoJOSrw7yOuqlNIKKhxk04FC46N5JSeSrB5uw==";
-  permissions = fetchPackage "@gotgenes/pi-permission-system" "sha512-KjjN4/Cbiyc/MKDdZtFNwRtYSb0HjnOWA8qEMOcyAL+VdgX0uy98KP5M8JKhlfKtoz7TxTreNV/LxT5RLUXCmQ==";
+  yolo = fetchPackage "@valdo766hi/pi-yolo" "sha512-E4ZSMH4dVPM9yAzqYnOcEWZMV08Vw0yYZ95gY5JYPTcqKz4oxVQiBK2NavLMy505TY308AXsEVWxncoxFw2FaA==";
+  permissions = fetchPackage "@gotgenes/pi-permission-system" "sha512-BsHAXlDHMqwFT9ydeekYxfOtIJVv7Cm9yJ3D+ji9oBNTdRd6M9bwET2YRDjC/CD+9EUx18lbq5fljCr3Bwh4LQ==";
 in
   runCommand "check-pi-tools" {
     nativeBuildInputs = [nodejs_24 python3 bash coreutils gnutar gzip];

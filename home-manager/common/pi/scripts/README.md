@@ -24,15 +24,9 @@ upgrades, run:
 pi-package-security-check --repair
 ```
 
-This applies the repository's `fast-uri@3.1.8` override, runs `npm audit fix`
-with install scripts and `--force` disabled, then audits the repaired tree.
-Peer installation stays disabled, matching Pi: Pi supplies its own host APIs.
-
-The `fast-uri@3.1.8` override is a temporary workaround for the `fast-uri`/`ajv`
-advisories. New upstream releases may resolve them. Recheck future updates in an
-isolated tree without the override; remove it only when that tree audits clean
-and compatibility checks pass. A fully locked Nix extension build is deferred
-unless the workaround remains necessary.
+This runs `npm audit fix` with install scripts and `--force` disabled, then
+audits the repaired tree. Peer installation stays disabled, matching Pi: Pi
+supplies its own host APIs.
 
 Exit codes distinguish the outcomes:
 
@@ -51,10 +45,10 @@ pi-package-security-check --candidate \
 
 The versions above are examples, not a promise that they remain advisory-free.
 Use the exact target versions you are reviewing. The script copies the
-current manifest and lockfile to a temporary directory, applies the
-`fast-uri@3.1.8` override, simulates all supplied updates with install scripts
-disabled, repairs semver-compatible transitive dependencies, and audits the
-resulting combined tree. It does not change the live installation.
+current manifest and lockfile to a temporary directory, simulates all supplied
+updates with install scripts disabled, repairs semver-compatible transitive
+dependencies, and audits the resulting combined tree. It does not change the
+live installation.
 
 Audit success does not establish runtime compatibility. Peer installation and
 enforcement are disabled with `--legacy-peer-deps`; review host and extension
@@ -109,8 +103,7 @@ pi-package-security-check --repair
 pi-package-security-check
 ```
 
-The repair is limited to safe npm fixes and the pinned `fast-uri` override;
-it never uses `npm audit fix --force`.
+The repair is limited to safe npm fixes; it never uses `npm audit fix --force`.
 
 Pi is launched with an allowlisted environment: only the Context7, Exa,
 OpenCode, and TypeSafe credentials used by its configured servers/providers are
@@ -153,10 +146,8 @@ Trusted project configuration and CLI overrides still apply.
 Use `/login` in this profile: authentication is not copied from your normal Pi
 installation and is never included in the Nix store. Set `CONTEXT7_API_KEY` and
 `EXA_API_KEY` in the calling environment to authenticate the bundled MCP servers.
-The existing credential-filtering launcher is retained. The permission policy
-is relocated to protect the portable profile, and the compaction ratio is
-forwarded explicitly because that extension's global config lookup is fixed to
-`~/.pi/agent`.
+The existing credential-filtering launcher is retained, and the permission
+policy is relocated to protect the portable profile.
 
 The offline `checks.<system>.pi-config` smoke test uses a temporary HOME, checks
 configuration and tool availability, and verifies that normal Pi settings are
@@ -165,9 +156,9 @@ requests.
 
 ## Pi runtime and subagents
 
-Pi comes from the official release-tagged `pi` flake input and runs on Node.js;
-`llm-agents` still supplies OpenCode and Antigravity CLI. Update Pi's release tag
-in `flake.nix`, then run `nix flake update pi` and validate before activation.
+Pi comes from the `pi` flake input tracking `github:earendil-works/pi/main` and
+runs on Node.js; `llm-agents` still supplies OpenCode and Antigravity CLI.
+Update Pi with `nix flake update pi` and validate before activation.
 The launcher retains its credential allowlist and disables telemetry and
 self-update checks.
 
@@ -216,44 +207,22 @@ so they survive resume without consuming prompt tokens. Old responses cannot be
 measured retroactively; responses with no reported output tokens show no rate.
 The extension runs only in the TUI and is included in the portable Pi app.
 
-## OpenAI compaction
-
-Auto-compaction is enabled explicitly. For both `openai/*` and
-`openai-codex/*`, Pi triggers compaction with its default 16,384-token reserve;
-`pi-openai-server-compaction` then requests remote compaction and a portable
-text summary. If remote compaction fails, the extension falls back to text.
-
-Home Manager sets `thresholdRatio = 1.0` in
-`~/.pi/agent/openai-server-compaction.json`, moving direct OpenAI's independent
-inline threshold from 70% to 100%. Pi's threshold should therefore run first;
-inline compaction remains a fallback, not disabled. Project-local extension
-configuration can override this setting.
-
 ## MCP ownership
 
-Pi's built-in MCP is on trial in place of `pi-mcp-adapter`. Home Manager writes
-Context7 and Exa to `~/.pi/agent/mcp.json`; their keys come from the launcher's
-`CONTEXT7_API_KEY` and `EXA_API_KEY`. Tools are named
-`mcp__context7__*` and `mcp__exa__*` and are called from codemode scripts.
+Pi uses its built-in MCP client. Home Manager writes Context7 and Exa to
+`~/.pi/agent/mcp.json`; their keys come from the launcher's `CONTEXT7_API_KEY`
+and `EXA_API_KEY`. Tools are named `mcp__context7__*` and `mcp__exa__*` and
+are called from codemode scripts.
 
 ```sh
 pi mcp list
 ```
 
 The file is read-only, so make enable/exposure changes in
-[`default.nix`](../default.nix), not through `/mcp`. Since permission-system
-38, the permission policy's `mcp` rules gate both Pi's built-in MCP tools and
-the adapter's umbrella tool. The configured Context7 and Exa targets are
-allowed; unmatched MCP targets use `ask`. The top-level `"*": "allow"` does
-not override that surface policy.
-
-To return to the adapter, restore its quoted package pin, add
-`extensions = ["-builtin:mcp"]`, and move the servers back to
-`~/.config/mcp/mcp.json`. Never use both: each registers `/mcp`, and the
-adapter cannot disable the built-in through the read-only settings file.
-
-The `fast-uri`/`ajv` chain comes only from the adapter. After activation, recheck
-whether the `fast-uri` override is still needed.
+[`default.nix`](../default.nix), not through `/mcp`. The permission policy's
+`mcp` rules gate Pi's built-in MCP tools: Context7 and Exa targets are allowed,
+while unmatched MCP targets use `ask`. The top-level `"*": "allow"` does not
+override that surface policy.
 
 ## SSH authentication
 

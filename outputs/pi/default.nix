@@ -20,7 +20,6 @@ in
           (lib.replaceStrings ["~/.pi/agent"] ["~/.pi/nix-config/agent"]
             (builtins.readFile files.".pi/agent/extensions/pi-permission-system/config.json".source));
       };
-    compactionRatio = (builtins.fromJSON files.".pi/agent/openai-server-compaction.json".text).thresholdRatio;
     runtimeInputs =
       [pkgs.local.rtk]
       ++ builtins.filter (package: builtins.elem (lib.getName package) ["skill-sec-check.sh" "pi-tmp-rm"]) cfg.home.packages

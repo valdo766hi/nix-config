@@ -17,8 +17,15 @@ try:
         agent = home / ".pi/nix-config/agent"
         settings = json.loads((agent / "settings.json").read_text())
         assert settings["theme"] == "catppuccin-mocha"
+        assert settings["quietStartup"] == "header"
         assert settings["defaultTools"] == ["+codemode"]
         assert settings["compaction"]["enabled"]
+        assert settings["notices"] == {
+            "cacheMisses": True,
+            "compactionCosts": True,
+            "reasoningDrops": True,
+        }
+        assert settings["terminal"]["showTerminalProgress"] is True
         roles = settings["subagents"]["agentOverrides"]
         assert set(roles) == {
             "scout", "delegate", "researcher", "evidence-auditor", "context-builder",
@@ -38,7 +45,7 @@ try:
         assert all((agent / name).is_symlink() for name in [
             "settings.json", "mcp.json", "APPEND_SYSTEM.md", "extensions/rtk.ts",
             "extensions/pi-permission-system/config.json", "themes/catppuccin-mocha.json",
-            "openai-server-compaction.json", "plannotator.json", "pi-fff.json", "lazy-skill.json",
+            "plannotator.json", "pi-fff.json",
             "agents/planner.md", "agents/context-builder.md", "extensions/token-speed.ts",
         ])
         mcp = json.loads((agent / "mcp.json").read_text())
@@ -55,7 +62,6 @@ export default function(pi) {
   pi.on("session_start", () => {
     assert.equal(process.env.UNRELATED_ENV, undefined);
     assert.equal(process.env.PI_TELEMETRY, "0");
-    assert.equal(Number(process.env.PI_OPENAI_SERVER_COMPACTION_RATIO), 1);
     assert(process.env.PI_CODING_AGENT_DIR.endsWith("/.pi/nix-config/agent"));
     const settings = JSON.parse(readFileSync(`${process.env.PI_CODING_AGENT_DIR}/settings.json`, "utf8"));
     for (const command of ["bash", "rtk", "git", "node", "npm", "fd", "rg", "pi-tmp-rm", "skill-sec-check.sh", "plannotator"])

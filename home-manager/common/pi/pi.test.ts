@@ -173,7 +173,7 @@ exit 99
 	rmSync(dir, { recursive: true, force: true });
 });
 
-test("candidate checks pin patched fast-uri without installing Pi host peers", () => {
+test("candidate checks disable install scripts and Pi host peer installation", () => {
 	const dir = tempDir("pi-candidate-peers-");
 	const tree = join(dir, "tree");
 	mkdirSync(tree);
@@ -183,15 +183,13 @@ test("candidate checks pin patched fast-uri without installing Pi host peers", (
 if [ "$1" = install ] || [ "$2" = fix ]; then
   case " $* " in *" --legacy-peer-deps "*) ;; *) exit 99 ;; esac
   case " $* " in *" --ignore-scripts "*) ;; *) exit 99 ;; esac
-  node -e 'if (require("./package.json").overrides["fast-uri"] !== "3.1.8") process.exit(99)'
-  exit $?
+  exit 0
 fi
 printf '%s\\n' '{"metadata":{"vulnerabilities":{"total":0}},"vulnerabilities":{}}'
 `);
 	const result = run("./pi-package-security-check", ["--candidate", "test-package@2.0.0"], {
 		PATH: `${dir}:${process.env.PATH}`,
 		PI_NPM_DIR: tree,
-		PI_FAST_URI_VERSION: "",
 	});
 	assert.equal(result.status, 0, result.stderr);
 	rmSync(dir, { recursive: true, force: true });
@@ -243,7 +241,7 @@ test("published YOLO overlay preserves denials, native config, and session isola
 			dialogs: () => dialogs,
 			prompt: () => {
 				events.emit("permissions:ui_prompt", { requestId: "request", source: "tool_call" });
-				return ctx.ui.custom(() => {}, { overlay: false });
+				return ctx.ui.custom(() => {}, { overlay: false, blocked: { kind: "permission", message: "Permission Required" } });
 			},
 		};
 	}
@@ -270,6 +268,8 @@ test("published YOLO overlay preserves denials, native config, and session isola
 			assert.equal(result.action, "block");
 		}
 		assert.equal(await first.ctx.ui.select("Unrelated", ["Yes", "No", "No, provide reason"]), "No");
+		first.events.emit("permissions:ui_prompt", { requestId: "non-permission", source: "tool_call" });
+		assert.equal((await first.ctx.ui.custom(() => {}, { overlay: false, blocked: { kind: "other" } })).approved, false);
 		first.events.emit("permissions:ui_prompt", { requestId: "expired", source: "tool_call" });
 		await Promise.resolve();
 		assert.equal((await first.ctx.ui.custom(() => {}, { overlay: false })).approved, false);
@@ -295,11 +295,19 @@ test("published YOLO overlay preserves denials, native config, and session isola
 });
 
 test("permission policy retains hard credential and deletion denials", () => {
-	const { permission, yoloMode } = JSON.parse(readFileSync("permissions.json", "utf8"));
-	assert.equal(yoloMode, false);
-	for (const pattern of ["~/.pi/*", "*/auth.json*", "~/.config/sops*", "~/.kube*"]) {
+	const { permission, yoloMode, promptNotifications } = JSON.parse(readFileSync("permissions.json", "utf8"));
+	assert.equal(yoloMode, undefined);
+	assert.deepEqual(promptNotifications, ["osc9"]);
+	for (const pattern of ["~/.pi/*", "*/auth.json*", "~/.config/sops*", "~/.kube*", "*/.pypirc*", "~/.cargo/credentials*", "~/.config/op*"]) {
 		assert.equal(permission.path[pattern], "deny", pattern);
 	}
+	assert.deepEqual(permission.mcp, {
+		"*": "ask",
+		context7: "allow",
+		"context7:*": "allow",
+		exa: "allow",
+		"exa:*": "allow",
+	});
 	const patterns = Object.keys(permission.path);
 	assert.ok(patterns.indexOf("*/auth.json*") > patterns.indexOf("~/.pi/agent/skills/*"));
 	assert.equal(permission.external_directory["*"], "ask");
@@ -320,9 +328,16 @@ test("permission policy retains hard credential and deletion denials", () => {
 		assert.ok(bashPatterns.indexOf(`${ssh} *`) > bashPatterns.indexOf("*.ssh*"));
 	}
 	assert.equal(permission.bash["rm *"].action, "deny");
-	assert.equal(permission.bash["*/rm *"], "deny");
-	assert.equal(permission.bash["git clean *"], "deny");
-	assert.equal(permission.bash["sudo *"], "deny");
+	for (const pattern of [
+		"*/rm *", "srm *", "truncate *", "chmod --recursive*", "chown --recursive*",
+		"git clean *", "git push --force*", "git push * --force*", "git push -f",
+		"git push -f *", "git push * -f", "git push * -f *", "git push * --delete*",
+		"git checkout .", "git checkout -- .", "git restore .",
+		"sudo *", "*/sudo *", "doas *", "*/doas *", "su *", "pkexec *",
+		"nixos-rebuild*", "darwin-rebuild*", "home-manager switch*",
+	]) {
+		assert.equal(permission.bash[pattern], "deny", pattern);
+	}
 	assert.equal(permission.bash["pi-tmp-rm *"], "allow");
 });
 

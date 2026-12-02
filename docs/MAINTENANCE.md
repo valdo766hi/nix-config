@@ -69,7 +69,7 @@ affected application's config and documented bindings after an update.
 | Dependency | Source of truth / procedure |
 | --- | --- |
 | Nixpkgs, nvf, Home Manager, desktop shells | Inputs in `flake.nix` and revisions in `flake.lock` |
-| Pi | Official `pi` input; change the release tag in `flake.nix`, then `nix flake update pi` |
+| Pi | Official `pi` input tracking `main` in `flake.nix`; update with `nix flake update pi` |
 | Claude Code / OpenCode / Antigravity CLI | `llm-agents` input; update with `nix flake update llm-agents` |
 | macOS apps and formulas | `homebrew-cask` / `homebrew-core` inputs |
 | OmniWM | [Release review and migration procedure](OMNIWM_UPDATES.md) |
@@ -79,9 +79,8 @@ affected application's config and documented bindings after an update.
 
 Pi's top-level npm pins are declarative, but its installed transitive dependency
 tree under `~/.pi/agent/npm` is mutable and is not locked by `flake.lock`.
-Run the package audit after activation. The temporary `fast-uri` override is
-documented in the [maintenance scripts](../home-manager/common/pi/scripts/README.md);
-remove it only after isolated audits and compatibility checks pass.
+Run the package audit after activation; see the
+[maintenance scripts](../home-manager/common/pi/scripts/README.md).
 
 Homebrew activation uses pinned taps with `autoUpdate = false`,
 `upgrade = true`, and `cleanup = "uninstall"`. Review all Brew changes before

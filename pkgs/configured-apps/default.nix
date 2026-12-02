@@ -103,7 +103,6 @@ in {
     package,
     agentFiles,
     settings,
-    compactionRatio,
     runtimeInputs,
   }: let
     tools =
@@ -135,7 +134,6 @@ in {
             ln -sfn "${configDir}/${name}" "$PI_CODING_AGENT_DIR/${name}"
           '')
           files)}
-        export PI_OPENAI_SERVER_COMPACTION_RATIO=${toString compactionRatio}
         exec ${package}/bin/pi "$@"
       '';
     };
