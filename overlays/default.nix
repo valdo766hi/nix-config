@@ -4,6 +4,7 @@
 {
   local = {
     helix-mono = final.callPackage ../pkgs/helix-mono {};
+    leaf = final.callPackage ../pkgs/leaf {};
     pig = final.callPackage ../pkgs/pig {};
     plannotator = final.callPackage ../pkgs/plannotator {};
     rtk = final.callPackage ../pkgs/rtk {};

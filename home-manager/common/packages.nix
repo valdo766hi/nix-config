@@ -25,6 +25,7 @@
     antigravity-ide
     devenv
     local.helix-mono
+    local.leaf
     local.rtk
     maple-mono.truetype
     nixd
