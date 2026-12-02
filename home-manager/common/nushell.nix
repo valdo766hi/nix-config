@@ -9,7 +9,7 @@
     mkdir -p "$HOME" "$out"
     ${lib.getExe config.programs.starship.package} init nu > "$out/starship.nu"
     ${lib.getExe config.programs.atuin.package} init nu > "$out/atuin.nu"
-    ${lib.getExe config.programs.zoxide.package} init nushell > "$out/zoxide.nu"
+    ${lib.getExe config.programs.zoxide.package} init nushell --cmd cd > "$out/zoxide.nu"
   '';
 in {
   # Keep vendor autoload as the single integration owner.
@@ -23,6 +23,8 @@ in {
       config.home.file."${config.programs.nushell.configDir}/config.nu".source;
     "Library/Application Support/nushell/env.nu".source =
       config.home.file."${config.programs.nushell.configDir}/env.nu".source;
+    "Library/Application Support/nushell/history.txt".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.programs.nushell.configDir}/history.txt";
     "Library/Application Support/nushell/vendor/autoload".source =
       config.lib.file.mkOutOfStoreSymlink "${config.xdg.dataHome}/nushell/vendor/autoload";
   };

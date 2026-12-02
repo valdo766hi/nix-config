@@ -47,7 +47,7 @@
       assert equal ($env.PROMPT_COMMAND | describe) "closure" "Missing Starship prompt"
       assert equal $env.NPM_CONFIG_PREFIX "${cfg.home.homeDirectory}/.npm-global" "env.nu was not loaded"
       assert (not ($env.ATUIN_SESSION? | is-empty)) "Atuin was not initialized"
-      assert equal (which z | get 0.type) "alias" "Zoxide was not initialized"
+      assert equal (which cd | get 0.type) "alias" "Zoxide was not initialized"
       assert ((do $env.PROMPT_COMMAND | ansi strip | str trim) != "")
       print "nushell startup test passed"
     '';

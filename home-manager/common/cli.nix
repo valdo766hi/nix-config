@@ -7,6 +7,11 @@
     enable = true;
     # Fish integration emits `bind -k up`; shell.nix applies a sed workaround.
     enableFishIntegration = false;
+    settings = {
+      enter_accept = true;
+      sync.records = true;
+      search.shells = "all";
+    };
   };
 
   programs.bat = {
@@ -15,7 +20,7 @@
     config = {
       theme = "Catppuccin Mocha";
       style = "plain";
-      pager = "never";
+      paging = "never";
     };
   };
 
