@@ -4,15 +4,15 @@
   stdenvNoCC,
 }: let
   mkReleaseBinary = callPackage ../mk-release-binary.nix {};
-  version = "0.2.0";
+  version = "0.9.0";
   archives = {
     x86_64-linux = {
       archive = "linux-amd64";
-      hash = "sha256-Mt6g5pOsVR4hAJXRBQU9FosXBUqDF/QQ1USh2+vFSMU=";
+      hash = "sha256-0suV9ifuAMuNdbQawuiiT5f2a44ILS5OCiMu7xMpHKw=";
     };
     aarch64-darwin = {
       archive = "darwin-arm64";
-      hash = "sha256-ho2Zf8DvfyW+QPF5lP3dKcZU1EcdxSJkzz/iY68wXGs=";
+      hash = "sha256-d6Klx3rvTPrcrn3REKKWZrzTIpm0ho+HenmOMcIlHWA=";
     };
   };
   archive = (archives.${stdenvNoCC.hostPlatform.system} or {}).archive or "";
