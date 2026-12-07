@@ -166,8 +166,9 @@ before attempting a cask downgrade.
   activation, pass `-b hm-bak` or move the old files aside first. Do not add
   duplicate init commands.
 - **Cache settings disagree:** keep [`caches.nix`](../caches.nix) and the literal
-  `flake.nix` `nixConfig` values synchronized. Darwin trusts only `root`; do not
-  grant extra daemon trust just to use a configured cache.
+  `flake.nix` `nixConfig` values synchronized. Both hosts trust `root` and
+  `rivaldo`, and Darwin enables `accept-flake-config = true` alongside the
+  global caches.
 
 ## Linux Flatpak apps
 

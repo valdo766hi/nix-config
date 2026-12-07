@@ -335,6 +335,8 @@ test("permission policy retains hard credential and deletion denials", () => {
 		"git checkout .", "git checkout -- .", "git restore .",
 		"sudo *", "*/sudo *", "doas *", "*/doas *", "su *", "pkexec *",
 		"nixos-rebuild*", "darwin-rebuild*", "home-manager switch*",
+		"nh os *", "*/nh os *", "nh darwin *", "*/nh darwin *",
+		"nh home *", "*/nh home *", "rebuild", "rebuild *",
 	]) {
 		assert.equal(permission.bash[pattern], "deny", pattern);
 	}
@@ -411,6 +413,10 @@ test("token speed persists one UI-only rate per response without tool execution 
 		emit("message_end", { ...assistant, usage: { output } });
 		emit("turn_end");
 	}
+	emit("turn_start");
+	now += 1000;
+	emit("message_end", { role: "assistant" });
+	emit("turn_end");
 	assert.equal(entries.length, 1);
 	emit("turn_start");
 	now += 1000;
@@ -477,4 +483,58 @@ test("rtk passes a command through when rewriting fails", async () => {
 	await toolHandler!(event, { signal: undefined });
 	assert.equal(event.input.command, "git status");
 	assert.equal(rewriteCalls, 1);
+});
+
+test("skill security check maps Trivy reports to exit codes 0, 1, and 2", () => {
+	const dir = tempDir("pi-skill-sec-");
+	try {
+		const skillDir = join(dir, "sample-skill");
+		const emptyDir = join(dir, "empty");
+		mkdirSync(skillDir);
+		mkdirSync(emptyDir);
+		writeFileSync(join(skillDir, "SKILL.md"), "# Sample\n");
+		executable(
+			join(dir, "trivy"),
+			`#!/bin/sh
+out=""
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = "--output" ]; then
+    out="$2"
+    shift 2
+  else
+    shift
+  fi
+done
+printf '%s\\n' "$TRIVY_JSON" > "$out"
+exit "$TRIVY_STATUS"
+`,
+		);
+		const scan = (target: string, status: number, payload: string) =>
+			run("./skill-sec-check.sh", [target], {
+				PATH: `${dir}:${process.env.PATH}`,
+				TRIVY_STATUS: String(status),
+				TRIVY_JSON: payload,
+			});
+
+		assert.equal(
+			scan(skillDir, 0, JSON.stringify({ SchemaVersion: 2, ArtifactName: skillDir, Results: [] })).status,
+			0,
+		);
+		assert.equal(
+			scan(
+				join(skillDir, "SKILL.md"),
+				0,
+				JSON.stringify({
+					SchemaVersion: 2,
+					ArtifactName: skillDir,
+					Results: [{ Target: "SKILL.md", Secrets: [{ RuleID: "generic-api-key", Severity: "HIGH" }] }],
+				}),
+			).status,
+			1,
+		);
+		assert.equal(scan(skillDir, 0, '{"unexpected":true}').status, 2);
+		assert.equal(scan(emptyDir, 0, "{}").status, 2);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
 });

@@ -163,7 +163,15 @@
       "pkexec *": "deny",
       "nixos-rebuild*": "deny",
       "darwin-rebuild*": "deny",
-      "home-manager switch*": "deny"
+      "home-manager switch*": "deny",
+      "nh os *": "deny",
+      "*/nh os *": "deny",
+      "nh darwin *": "deny",
+      "*/nh darwin *": "deny",
+      "nh home *": "deny",
+      "*/nh home *": "deny",
+      "rebuild": "deny",
+      "rebuild *": "deny"
     },
     "external_directory": {
       "*": "ask",

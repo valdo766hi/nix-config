@@ -6,8 +6,10 @@
   python3,
   bash,
   coreutils,
+  findutils,
   gnutar,
   gzip,
+  jq,
   packageSpecs,
 }: let
   fetchPackage = name: hash: let
@@ -25,7 +27,7 @@
   permissions = fetchPackage "@gotgenes/pi-permission-system" "sha512-BsHAXlDHMqwFT9ydeekYxfOtIJVv7Cm9yJ3D+ji9oBNTdRd6M9bwET2YRDjC/CD+9EUx18lbq5fljCr3Bwh4LQ==";
 in
   runCommand "check-pi-tools" {
-    nativeBuildInputs = [nodejs_24 python3 bash coreutils gnutar gzip];
+    nativeBuildInputs = [nodejs_24 python3 bash coreutils findutils gnutar gzip jq];
   } ''
       mkdir -p node_modules/@earendil-works/pi-coding-agent
       cat > node_modules/@earendil-works/pi-coding-agent/package.json <<'EOF'
@@ -56,13 +58,16 @@ in
       cp ${./extensions/token-speed.ts} token-speed.ts
       cp ${./scripts/pi-package-update} pi-package-update
       cp ${./scripts/pi-package-security-check} pi-package-security-check
+      cp ${./scripts/skill-sec-check.sh} skill-sec-check.sh
       cp ${./scripts/pi-tmp-rm.py} pi-tmp-rm.py
       cp ${./extensions/pi-permission-system/config.json} permissions.json
-      chmod +x pi-package-update pi-package-security-check
+      chmod +x pi-package-update pi-package-security-check skill-sec-check.sh
       # The Linux build sandbox does not provide /usr/bin/env.
       substituteInPlace pi-package-update \
         --replace-fail '#!/usr/bin/env bash' '#!${bash}/bin/bash'
       substituteInPlace pi-package-security-check \
+        --replace-fail '#!/usr/bin/env bash' '#!${bash}/bin/bash'
+      substituteInPlace skill-sec-check.sh \
         --replace-fail '#!/usr/bin/env bash' '#!${bash}/bin/bash'
       cp ${./pi.test.ts} pi.test.ts
       cat > package.json <<'EOF'

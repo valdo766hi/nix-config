@@ -8,21 +8,16 @@
     context,
     output,
     inputs,
-    variants ? null,
-  }:
-    {
-      inherit name;
-      limit = {
-        inherit context output;
-      };
-      modalities = {
-        input = inputs;
-        output = ["text"];
-      };
-    }
-    // lib.optionalAttrs (variants != null) {
-      inherit variants;
+  }: {
+    inherit name;
+    limit = {
+      inherit context output;
     };
+    modalities = {
+      input = inputs;
+      output = ["text"];
+    };
+  };
 in {
   xdg.configFile."opencode/plugins/rtk.ts".source = ./rtk.ts;
 
@@ -48,13 +43,6 @@ in {
         url = "https://mcp.exa.ai/mcp";
         headers."x-api-key" = "{env:EXA_API_KEY}";
         enabled = true;
-      };
-
-      mcp.github = {
-        type = "local";
-        command = ["${pkgs.github-mcp-server}/bin/github-mcp-server" "stdio"];
-        environment.GITHUB_PERSONAL_ACCESS_TOKEN = "{env:GH_TOKEN}";
-        enabled = false;
       };
 
       provider = {

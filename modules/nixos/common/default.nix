@@ -10,6 +10,7 @@ in {
   nix = {
     settings = {
       experimental-features = ["nix-command" "flakes"];
+      trusted-users = ["root" "rivaldo"];
       auto-optimise-store = true;
       substituters = ["https://cache.nixos.org"] ++ caches.substituters;
       trusted-public-keys =

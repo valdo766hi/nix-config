@@ -69,7 +69,7 @@ This repo manages one NixOS host (`thinker`) and one macOS host (`Rivaldos-MacBo
 - Darwin Home Manager uses `/Users/rivaldo`; NixOS uses `/home/rivaldo`.
 - Current secrets include `shell_secrets`, `ssh_config`, and on NixOS also `winapps_rdp_user` and `winapps_rdp_pass`.
 - External host cache settings are centralized in `caches.nix`. The literal `flake.nix` `nixConfig` values must remain synchronized because flake-level settings cannot import them.
-- Darwin trusts only `root`; devenv and Cachix caches are configured globally so `rivaldo` does not need Nix daemon trust.
+- Both hosts trust `root` and `rivaldo`; Darwin also enables `accept-flake-config = true`, and devenv and Cachix caches are configured globally.
 - Homebrew activation intentionally updates and upgrades packages on Darwin.
 
 ## Safe Workflow
@@ -84,7 +84,7 @@ This repo manages one NixOS host (`thinker`) and one macOS host (`Rivaldos-MacBo
 
 - Preferred local check: `nix flake check --all-systems --no-build`
 - Configured applications: `nix run .#neovim`, `nix run .#yazi`, `nix run .#lazygit`, and `nix run .#pi`
-- CI runs: `nix flake check --all-systems`
+- CI runs: `nix flake check --all-systems --no-build --accept-flake-config` and builds selected Linux lightweight checks (see `.github/workflows/check.yml`)
 - Allowed: non-mutating reads, searches, and static inspection
 - Do not run: `nixos-rebuild`, `darwin-rebuild`, `home-manager switch`, rollback commands, or other privileged/local-machine activation commands
 

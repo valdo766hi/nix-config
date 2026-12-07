@@ -159,7 +159,7 @@ in {
       servers."rust-analyzer".settings."rust-analyzer".checkOnSave = false;
       servers.nixd.settings.nixd = let
         # Absolute: nixd resolves ./. against Neovim's working directory, not the project root.
-        flake = ''(builtins.getFlake "${config.xdg.configHome}/nix")'';
+        flake = ''(builtins.getFlake "${config.dotfiles.path}")'';
         home =
           if pkgs.stdenv.hostPlatform.isDarwin
           then "rivaldo@Rivaldos-MacBook-Pro"

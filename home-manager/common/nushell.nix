@@ -67,7 +67,7 @@ in {
   programs.nushell.configFile.text = ''
     const secrets = "/run/secrets/rendered/shell-secrets"
 
-    def --env envsource [file: path] {
+    def --env envsource [file: path, --quiet] {
       if not ($file | path exists) {
         error make { msg: $"envsource: file not found: ($file)" }
       }
@@ -93,20 +93,24 @@ in {
 
         let key = ($m.0.key | str trim)
         let raw = ($m.0.value | str trim | str replace -r ';$' "")
-        let val = (
+        let val = if (($raw | str starts-with '"') and ($raw | str ends-with '"') and ($raw | str length) >= 2) {
+          $raw | str replace -r '^"(.*)"$' '$1'
+        } else if (($raw | str starts-with "'") and ($raw | str ends-with "'") and ($raw | str length) >= 2) {
+          $raw | str replace -r "^'(.*)'$" '$1'
+        } else {
           $raw
-          | str replace -r '^"(.*)"$' '$1'
-          | str replace -r "^'(.*)'$" '$1'
-        )
+        }
 
         load-env { ($key): $val }
       }
 
-      print $"Sourced ($file)"
+      if not $quiet {
+        print $"Sourced ($file)"
+      }
     }
 
     if ($secrets | path exists) {
-      envsource $secrets | ignore
+      envsource --quiet $secrets
     }
   '';
 }

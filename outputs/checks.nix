@@ -49,6 +49,9 @@
       assert (not ($env.ATUIN_SESSION? | is-empty)) "Atuin was not initialized"
       assert equal (which cd | get 0.type) "alias" "Zoxide was not initialized"
       assert ((do $env.PROMPT_COMMAND | ansi strip | str trim) != "")
+      assert equal $env.TEST_DOUBLE "abc'def'" "envsource corrupted double-quoted value"
+      assert equal $env.TEST_SINGLE '"xyz"' "envsource corrupted single-quoted value"
+      assert equal $env.TEST_NESTED "'inner'" "envsource stripped nested quotes"
       print "nushell startup test passed"
     '';
   in
@@ -63,15 +66,20 @@
       autoload="$XDG_DATA_HOME/nushell/vendor/autoload"
       mkdir -p "$HOME/.npm-global/bin" "$XDG_CONFIG_HOME/nushell" "$autoload"
       printf 'format = "$character"\n' > "$STARSHIP_CONFIG"
+      cat > "$HOME/.test-shell-secrets" <<'EOF'
+      export TEST_DOUBLE="abc'def'"
+      export TEST_SINGLE='"xyz"'
+      export TEST_NESTED="'inner'"
+      EOF
       cp ${configFiles."${cfg.programs.nushell.configDir}/config.nu".source} "$XDG_CONFIG_HOME/nushell/config.nu"
       cp ${configFiles."${cfg.programs.nushell.configDir}/env.nu".source} "$XDG_CONFIG_HOME/nushell/env.nu"
       ${testPkgs.lib.concatMapStringsSep "\n" (name: ''
         ln -s ${cfg.xdg.dataFile."nushell/vendor/autoload/${name}.nu".source} "$autoload/${name}.nu"
       '') ["starship" "atuin" "zoxide"]}
 
-      # Test startup without trying to read the host's sops-managed secrets.
+      # Test startup against a fixture secrets file instead of the host's sops-managed secrets.
       substituteInPlace "$XDG_CONFIG_HOME/nushell/config.nu" \
-        --replace-fail '"/run/secrets/rendered/shell-secrets"' '"~/.missing-shell-secrets"'
+        --replace-fail '"/run/secrets/rendered/shell-secrets"' "\"$HOME/.test-shell-secrets\""
 
       ${testPkgs.lib.optionalString testPkgs.stdenv.hostPlatform.isDarwin ''
         fallback="$HOME/Library/Application Support/nushell"
@@ -79,7 +87,7 @@
         cp ${configFiles."Library/Application Support/nushell/config.nu".source} "$fallback/config.nu"
         cp ${configFiles."Library/Application Support/nushell/env.nu".source} "$fallback/env.nu"
         substituteInPlace "$fallback/config.nu" \
-          --replace-fail '"/run/secrets/rendered/shell-secrets"' '"~/.missing-shell-secrets"'
+          --replace-fail '"/run/secrets/rendered/shell-secrets"' "\"$HOME/.test-shell-secrets\""
         test "$(readlink ${configFiles."Library/Application Support/nushell/vendor/autoload".source})" = "${cfg.xdg.dataHome}/nushell/vendor/autoload"
         ln -s "$XDG_DATA_HOME/nushell/vendor/autoload" "$fallback/vendor/autoload"
       ''}
@@ -87,8 +95,10 @@
       for script in ${toString (nushellTests testPkgs)}; do
         nu --no-config-file "$script"
       done
-      nu --no-history --execute 'try { source ${startupTest}; exit 0 } catch {|err| print --stderr $err.msg; exit 1 }'
-      env -u XDG_CONFIG_HOME -u XDG_DATA_HOME nu --no-history --execute 'try { source ${startupTest}; exit 0 } catch {|err| print --stderr $err.msg; exit 1 }'
+      startup_out=$(nu --no-history --execute 'try { source ${startupTest}; exit 0 } catch {|err| print --stderr $err.msg; exit 1 }')
+      test "$startup_out" = "nushell startup test passed"
+      startup_out=$(env -u XDG_CONFIG_HOME -u XDG_DATA_HOME nu --no-history --execute 'try { source ${startupTest}; exit 0 } catch {|err| print --stderr $err.msg; exit 1 }')
+      test "$startup_out" = "nushell startup test passed"
       touch $out
     '';
 
@@ -102,7 +112,10 @@
     } ''
       cp ${../home-manager/common/claude-code/merge-settings.test.sh} merge-settings.test.sh
       cp ${../home-manager/common/claude-code/merge-settings.jq} merge-settings.jq
+      cp ${../home-manager/common/claude-code/statusline.test.sh} statusline.test.sh
+      cp ${../home-manager/common/claude-code/statusline.jq} statusline.jq
       bash merge-settings.test.sh ${fixtureScript}
+      bash statusline.test.sh
       touch $out
     '';
 

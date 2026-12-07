@@ -7,7 +7,7 @@
   inherit (pkgs.local) plannotator;
   statusline = pkgs.writeShellApplication {
     name = "claude-statusline";
-    runtimeInputs = [pkgs.coreutils pkgs.git pkgs.jq];
+    runtimeInputs = [pkgs.coreutils pkgs.findutils pkgs.git pkgs.jq];
     text = ''
       umask 077
       input=$(cat)
@@ -27,6 +27,9 @@
         --argjson width "$((''${COLUMNS:-80} - 4))" --from-file ${./statusline.jq} <<<"$input")
       if [[ -n "$state_file" ]] && state_tmp=$(mktemp "$state_file.XXXXXX"); then
         trap 'rm -f "$state_tmp"' EXIT
+        if [[ ! -f "$state_file" ]]; then
+          find "$state_dir" -maxdepth 1 -type f -name '*.json' -mtime +7 -delete 2>/dev/null || true
+        fi
         jq -c '.stats' <<<"$rendered" > "$state_tmp"
         mv -f "$state_tmp" "$state_file"
       fi

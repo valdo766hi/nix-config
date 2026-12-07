@@ -11,15 +11,6 @@
       exa = {
         url = "https://mcp.exa.ai/mcp";
       };
-
-      github = {
-        command = "${pkgs.github-mcp-server}/bin/github-mcp-server";
-        args = ["stdio"];
-        env = {
-          GITHUB_PERSONAL_ACCESS_TOKEN = "\${GH_TOKEN:-}";
-        };
-        enabled = false;
-      };
     };
   };
 in {

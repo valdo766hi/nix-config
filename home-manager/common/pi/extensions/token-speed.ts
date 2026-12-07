@@ -41,7 +41,7 @@ export default function (pi: ExtensionAPI) {
 
 	pi.on("message_end", (event, ctx) => {
 		if (ctx.mode !== "tui" || event.message.role !== "assistant" || started === undefined) return;
-		pending = { output: event.message.usage.output, elapsedMs: performance.now() - started };
+		pending = { output: event.message.usage?.output, elapsedMs: performance.now() - started };
 		started = undefined;
 	});
 

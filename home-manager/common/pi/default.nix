@@ -38,10 +38,33 @@
       exec ${pkgs.python3}/bin/python3 -I ${./scripts/pi-tmp-rm.py} "$@"
     '';
   };
+  piPackageSecurityCheck = pkgs.writeShellApplication {
+    name = "pi-package-security-check";
+    runtimeInputs = with pkgs; [
+      coreutils
+      nodejs
+    ];
+    text = builtins.readFile ./scripts/pi-package-security-check;
+  };
+  piPackageUpdate = pkgs.writeShellApplication {
+    name = "pi-package-update";
+    runtimeInputs = with pkgs; [
+      coreutils
+      git
+      nodejs
+      piPackageSecurityCheck
+    ];
+    text = builtins.readFile ./scripts/pi-package-update;
+  };
 in {
   imports = [./subagent];
 
-  home.packages = [skillSecCheck piTmpRm];
+  home.packages = [
+    skillSecCheck
+    piTmpRm
+    piPackageSecurityCheck
+    piPackageUpdate
+  ];
 
   home.file = {
     ".pi/agent/extensions/rtk.ts".source = ./extensions/rtk/rtk.ts;
@@ -52,14 +75,6 @@ in {
     };
     ".pi/agent/plannotator.json".source = ./extensions/plannotator/config.json;
     ".pi/agent/pi-fff.json".text = builtins.toJSON {mode = "override";};
-    ".local/bin/pi-package-security-check" = {
-      source = ./scripts/pi-package-security-check;
-      executable = true;
-    };
-    ".local/bin/pi-package-update" = {
-      source = ./scripts/pi-package-update;
-      executable = true;
-    };
     ".pi/agent/themes/catppuccin-mocha.json".source = ./themes/catppuccin-mocha.json;
     ".pi/agent/APPEND_SYSTEM.md".source = ../agent-instructions.md;
   };

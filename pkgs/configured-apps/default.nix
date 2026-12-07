@@ -127,13 +127,15 @@ in {
       name = "pi";
       runtimeInputs = tools;
       text = ''
-        umask 077
         export PI_CODING_AGENT_DIR="$HOME/.pi/nix-config/agent"
-        ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: _: ''
-            mkdir -p "$(dirname "$PI_CODING_AGENT_DIR/${name}")"
-            ln -sfn "${configDir}/${name}" "$PI_CODING_AGENT_DIR/${name}"
-          '')
-          files)}
+        (
+          umask 077
+          ${lib.concatStringsSep "\n          " (lib.mapAttrsToList (name: _: ''
+              mkdir -p "$(dirname "$PI_CODING_AGENT_DIR/${name}")"
+              ln -sfn "${configDir}/${name}" "$PI_CODING_AGENT_DIR/${name}"
+            '')
+            files)}
+        )
         exec ${package}/bin/pi "$@"
       '';
     };

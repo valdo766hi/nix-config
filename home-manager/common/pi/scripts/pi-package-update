@@ -2,7 +2,13 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
-SECURITY_CHECK="${PI_PACKAGE_SECURITY_CHECK:-$SCRIPT_DIR/pi-package-security-check}"
+if [[ -n "${PI_PACKAGE_SECURITY_CHECK:-}" ]]; then
+  SECURITY_CHECK="$PI_PACKAGE_SECURITY_CHECK"
+elif [[ -x "$SCRIPT_DIR/pi-package-security-check" ]]; then
+  SECURITY_CHECK="$SCRIPT_DIR/pi-package-security-check"
+else
+  SECURITY_CHECK="$(command -v pi-package-security-check 2>/dev/null || true)"
+fi
 ACTION="${1:-check}"
 [[ $# -eq 0 ]] || shift
 

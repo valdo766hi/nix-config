@@ -11,6 +11,11 @@
       . "${shellSecretsPath}"
     fi
   '';
+  atuinFishInit = pkgs.runCommand "atuin-init.fish" {} ''
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME"
+    ${lib.getExe config.programs.atuin.package} init fish | ${lib.getExe pkgs.gnused} 's/-k up/up/g' > "$out"
+  '';
 in {
   home.sessionVariables.NPM_CONFIG_PREFIX = "${config.home.homeDirectory}/.npm-global";
   home.sessionPath = ["${config.home.homeDirectory}/.npm-global/bin"];
@@ -86,7 +91,14 @@ in {
             continue
           end
 
-          set -l value (string trim --chars='\'"' -- $item[2])
+          set -l value (string trim -- $item[2] | string replace -r ';$' "")
+          if test (string length -- $value) -ge 2
+            set -l first (string sub -s 1 -l 1 -- $value)
+            set -l last (string sub -s -1 -l 1 -- $value)
+            if test "$first" = '"' -a "$last" = '"'; or test "$first" = "'" -a "$last" = "'"
+              set value (string sub -s 2 -e -1 -- $value)
+            end
+          end
           set -gx $key $value
         end
         echo "Sourced $envfile"
@@ -96,10 +108,15 @@ in {
         envsource "${shellSecretsPath}" >/dev/null
       end
 
-      atuin init fish | sed "s/-k up/up/g" | source
+      source ${atuinFishInit}
 
       ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-        eval (/opt/homebrew/bin/brew shellenv fish)
+        if test -d /opt/homebrew
+          set -gx HOMEBREW_PREFIX /opt/homebrew
+          set -gx HOMEBREW_CELLAR /opt/homebrew/Cellar
+          set -gx HOMEBREW_REPOSITORY /opt/homebrew
+          fish_add_path --prepend /opt/homebrew/bin /opt/homebrew/sbin
+        end
       ''}
     '';
   };
