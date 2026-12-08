@@ -15,11 +15,11 @@ session='{"workspace":{"current_dir":"/home/me/pi-packages"},"session_name":"Foo
 
 wide=$(render 80 <<<"$session")
 [[ $(sed -n 1p <<<"$wide") =~ ^pi-packages\ ·\ ⎇\ main\ +Opus\ ●\ high$ ]]
-[[ $(sed -n 2p <<<"$wide") =~ ^━{10}■─{13}\ \ 42%\ \ 84k/200k\ +◎\ 91%\ \ \$0\.50$ ]]
+[[ $(sed -n 2p <<<"$wide") =~ ^(━){10}■(─){13}\ \ 42%\ \ 84k/200k\ +◎\ 91%\ \ \$0\.50$ ]]
 jq -Rne '[inputs | length] == [80, 80]' <<<"$wide" > /dev/null
 
 # Narrow terminals drop cost, then cache, then the bar.
-[[ $(render 35 <<<"$session" | sed -n 2p) =~ ^━+■─*\ \ 42%\ \ 84k/200k\ \ ◎\ 91%$ ]]
+[[ $(render 35 <<<"$session" | sed -n 2p) =~ ^(━)+■(─)*\ \ 42%\ \ 84k/200k\ \ ◎\ 91%$ ]]
 [[ $(render 20 <<<"$session" | sed -n 2p) == "42%" ]]
 
 # Before the first response: unknown usage, no head, no stats; home shows as ~.
