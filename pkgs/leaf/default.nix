@@ -5,15 +5,15 @@
   lib,
   stdenv,
 }: let
-  version = "0.20.0";
+  version = "0.21.0";
   sources = {
     x86_64-linux = {
       target = "x86_64-unknown-linux-gnu";
-      hash = "sha256-uR2ZHkgMNS3hrEM5PgF5Cfz48eRtzRZzwhl/xiFJ9Zo=";
+      hash = "sha256-SsWNlRcTU75WXwApfx2BJzgTi+J7FxKwNY7Gw2neKEg=";
     };
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-PY5hlfOe1kdDNSIrQU+FK1NHv4U0d6BU1oNcKthuYxU=";
+      hash = "sha256-2VgLVdtWHE+Dlgw6fSAbVo36CkZpAqojtxl6jEdTBRg=";
     };
   };
   source =

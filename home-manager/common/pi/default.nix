@@ -118,11 +118,11 @@ in {
       };
       terminal.showTerminalProgress = true;
       packages = [
-        "npm:pi-lens@4.5.3"
-        "git:github.com/dmmulroy/pi-claude-cli@b4102609d865b688cb2885e0c7dd73a3206f9b67"
-        "npm:@plannotator/pi-extension@0.29.12"
+        "npm:pi-lens@4.6.0"
+        "git:github.com/dmmulroy/pi-claude-cli@04f4c184957811a775baaed266fdd48974439e28"
+        "npm:@plannotator/pi-extension@0.29.24"
         "npm:pi-subagents@0.90.0"
-        "npm:@gotgenes/pi-permission-system@46.1.0"
+        "npm:@gotgenes/pi-permission-system@46.1.1"
         "npm:@valdo766hi/pi-fast@0.1.6"
         "npm:@valdo766hi/pi-footer@0.3.1"
         "npm:@valdo766hi/pi-yolo@0.2.0"

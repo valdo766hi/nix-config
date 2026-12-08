@@ -24,7 +24,7 @@
       inherit hash;
     };
   yolo = fetchPackage "@valdo766hi/pi-yolo" "sha512-E4ZSMH4dVPM9yAzqYnOcEWZMV08Vw0yYZ95gY5JYPTcqKz4oxVQiBK2NavLMy505TY308AXsEVWxncoxFw2FaA==";
-  permissions = fetchPackage "@gotgenes/pi-permission-system" "sha512-BsHAXlDHMqwFT9ydeekYxfOtIJVv7Cm9yJ3D+ji9oBNTdRd6M9bwET2YRDjC/CD+9EUx18lbq5fljCr3Bwh4LQ==";
+  permissions = fetchPackage "@gotgenes/pi-permission-system" "sha512-BzS7jFHKweO32FMXbXBI4OPVaK3CsiaECorxVViijIQstXtx8rHhzN2jrmxdpt7xMBi6UJhacBepDZrggjxqDQ==";
 in
   runCommand "check-pi-tools" {
     nativeBuildInputs = [nodejs_24 python3 bash coreutils findutils gnutar gzip jq];
