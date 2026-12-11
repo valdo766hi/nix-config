@@ -43,6 +43,7 @@
       "obs"
       "pritunl"
       "raycast"
+      "rex-app"
       "telegram"
       "vlc"
       "cursor"
