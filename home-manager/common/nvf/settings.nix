@@ -31,6 +31,7 @@ in {
     package = pkgs.neovim-unwrapped;
     viAlias = false;
     vimAlias = true;
+    enableLuaLoader = true;
 
     globals = {
       mapleader = " ";
@@ -94,6 +95,7 @@ in {
         git
         lazygit
         diffutils
+        direnv
       ])
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [pkgs.wl-clipboard]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [pkgs.pngpaste];
@@ -214,42 +216,58 @@ in {
           })
         '';
       };
-
-      oil-nvim = {
-        package = pkgs.vimPlugins.oil-nvim;
-        setup = ''
-          require('oil').setup({
-            default_file_explorer = true,
-            cleanup_delay_ms = 2000,
-            watch_for_changes = true,
-            columns = { 'icon' },
-            keymaps = {
-              ['<C-h>'] = false,
-            },
-            float = {
-              padding = 2,
-              max_width = 0.7,
-              max_height = 0.8,
-              border = 'rounded',
-            },
-            view_options = {
-              show_hidden = false,
-            },
-            win_options = {
-              relativenumber = true,
-            },
-          })
-        '';
-      };
     };
 
     utility = {
+      oil-nvim = {
+        enable = true;
+        setupOpts = {
+          default_file_explorer = true;
+          cleanup_delay_ms = 2000;
+          watch_for_changes = true;
+          columns = ["icon"];
+          keymaps."<C-h>" = false;
+          float = {
+            padding = 2;
+            max_width = 0.7;
+            max_height = 0.8;
+            border = "rounded";
+          };
+          view_options.show_hidden = false;
+          win_options.relativenumber = true;
+        };
+      };
+
+      # Loads each project's .envrc (Nix devShell) so its LSPs, linters, and debuggers are on PATH.
+      direnv.enable = true;
+
+      motion.flash-nvim = {
+        enable = true;
+        # The default S would replace nvim-surround's visual S.
+        mappings.treesitter = "<C-Space>";
+      };
+
+      grug-far-nvim.enable = true;
+
+      diffview-nvim = {
+        enable = true;
+        setupOpts.keymaps = lib.genAttrs ["view" "file_panel" "file_history_panel"] (_: [
+          ["n" "q" "<cmd>DiffviewClose<CR>" {desc = "Close Diffview";}]
+        ]);
+      };
+
       snacks-nvim = {
         enable = true;
         setupOpts = {
           image.enabled = true;
           input.enabled = true;
           bigfile.enabled = true;
+          quickfile.enabled = true;
+          notifier.enabled = true;
+          statuscolumn.enabled = true;
+          indent.enabled = true;
+          scope.enabled = true;
+          words.enabled = true;
           terminal = {
             shell = lib.getExe pkgs.fish;
             # Let Snacks choose a split for the shell and a float for commands.
@@ -268,7 +286,20 @@ in {
       undotree.enable = true;
     };
 
-    mini.ai.enable = true;
+    mini.ai = {
+      enable = true;
+      setupOpts.custom_textobjects = mkLuaInline ''
+        {
+          f = require('mini.ai').gen_spec.treesitter({ a = '@function.outer', i = '@function.inner' }),
+          c = require('mini.ai').gen_spec.treesitter({ a = '@class.outer', i = '@class.inner' }),
+          u = require('mini.ai').gen_spec.function_call(),
+        }
+      '';
+    };
+
+    session.persisted.enable = true;
+
+    debugger.nvim-dap.ui.enable = true;
 
     navigation.harpoon = {
       enable = true;
@@ -304,6 +335,7 @@ in {
       enable = true;
       fold = true;
       indent.enable = false; # Keep filetype indentation; no automatic reindent.
+      textobjects.enable = true;
       context = {
         enable = true;
         setupOpts = {
@@ -418,8 +450,34 @@ in {
         "<leader>c" = "Code";
         "<leader>b" = "Buffer";
         "<leader>t" = "Terminal / toggles";
+        "<leader>s" = "Search / replace";
+        "<leader>q" = "Session";
+        "<leader>d" = "Debug";
+        "<leader>dg" = "Step";
+        "<leader>dv" = "Stack";
       };
     };
+
+    luaConfigPost = ''
+      local Snacks = require('snacks')
+      Snacks.toggle.inlay_hints():map('<leader>th')
+      Snacks.toggle.diagnostics():map('<leader>td')
+      Snacks.toggle.option('wrap', { name = 'Wrap' }):map('<leader>tw')
+      Snacks.toggle.option('spell', { name = 'Spelling' }):map('<leader>ts')
+      Snacks.toggle.option('relativenumber', { name = 'Relative number' }):map('<leader>tn')
+      local virtual_text = vim.diagnostic.config().virtual_text
+      Snacks.toggle.new({
+        id = 'diagnostic_lines',
+        name = 'Full diagnostics under cursor line',
+        get = function() return vim.diagnostic.config().virtual_lines and true or false end,
+        set = function(state)
+          vim.diagnostic.config({
+            virtual_lines = state and { current_line = true } or false,
+            virtual_text = not state and virtual_text,
+          })
+        end,
+      }):map('<leader>tl')
+    '';
 
     keymaps =
       (mkKeymaps "n" {
@@ -459,9 +517,22 @@ in {
         "<Esc>" = ["<cmd>nohlsearch<CR>" "Clear search highlight"];
         "J" = ["mzJ`z" "Join lines and keep cursor"];
         "Q" = ["<nop>" "Disable Ex mode"];
-        "<leader>s" = [":%s/\\<<C-r><C-w>\\>/<C-r><C-w>/gI<Left><Left><Left>" "Substitute word under cursor"];
+        "<leader>sw" = [":%s/\\<<C-r><C-w>\\>/<C-r><C-w>/gI<Left><Left><Left>" "Substitute word in file"];
+        "<leader>sr" = ["<cmd>GrugFar<CR>" "Search and replace in project"];
+        "]]" = {
+          action = "function() require('snacks').words.jump(vim.v.count1) end";
+          lua = true;
+          desc = "Next reference of word";
+        };
+        "[[" = {
+          action = "function() require('snacks').words.jump(-vim.v.count1) end";
+          lua = true;
+          desc = "Previous reference of word";
+        };
 
         "<leader>gg" = ["<cmd>lua require('snacks').lazygit()<CR>" "Open LazyGit in floating terminal"];
+        "<leader>gv" = ["<cmd>DiffviewOpen<CR>" "Review all changes (Diffview)"];
+        "<leader>gh" = ["<cmd>DiffviewFileHistory %<CR>" "File history (Diffview)"];
         "<leader>tt" = ["<cmd>lua require('snacks').terminal()<CR>" "Toggle fish terminal"];
         "<leader>t+" = {
           action = resizeTerminal 5;
@@ -498,18 +569,24 @@ in {
         "<leader>fc" = ["<cmd>lua require('fff').live_grep_under_cursor()<CR>" "Search selection"];
         "<" = ["<gv" "Indent left"];
         ">" = [">gv" "Indent right"];
+        "<leader>sr" = [":GrugFar<CR>" "Search and replace selection in project"];
+      })
+      ++ (mkKeymaps ["n" "x" "o"] {
+        "]f" = {
+          action = "function() require('nvim-treesitter-textobjects.move').goto_next_start('@function.outer', 'textobjects') end";
+          lua = true;
+          desc = "Next function";
+        };
+        "[f" = {
+          action = "function() require('nvim-treesitter-textobjects.move').goto_previous_start('@function.outer', 'textobjects') end";
+          lua = true;
+          desc = "Previous function";
+        };
       });
 
-    visuals.indent-blankline = {
+    ui.smartcolumn = {
       enable = true;
-      setupOpts = {
-        indent.char = "│";
-        scope = {
-          enabled = true;
-          show_start = true;
-          show_end = true;
-        };
-      };
+      setupOpts.colorcolumn = "100";
     };
 
     ui.borders = {
@@ -521,6 +598,7 @@ in {
       enableTreesitter = true;
       enableFormat = true;
       enableExtraDiagnostics = true;
+      enableDAP = true;
 
       nix = {
         enable = true;
@@ -540,10 +618,15 @@ in {
       };
 
       bash.enable = true;
-      typescript.enable = true;
+      # TypeScript 7's native (Go) language server.
+      typescript = {
+        enable = true;
+        lsp.servers = ["typescript-go"];
+      };
 
       tsx = {
         enable = true;
+        lsp.servers = ["typescript-go"];
         extraDiagnostics.enable = false; # nvf only offers Biome, which runs without a project config.
       };
 

@@ -6,13 +6,48 @@ local ok, err = xpcall(function()
   assert(vim.o.laststatus == 3 and vim.o.winborder == "rounded")
   assert(vim.fn.maparg(" ff", "n"):find("fff", 1, true), "FFF mapping was overridden")
   assert(vim.fn.maparg("<C-h>", "n") == "<C-W>h", "window navigation was overridden")
-  for _, key in ipairs({ " cf", " bb", " bd", " bp", " fm", " tt", " gg", " 1", "<S-h>", "<S-l>" }) do
+  for _, key in ipairs({
+    " cf", " bb", " bd", " bp", " fm", " tt", " gg", " 1", "<S-h>", "<S-l>",
+    " sw", " sr", " gv", " gh", " qs", " ql", " th", " td", " tl", " db", " dc", "]]", "[[", "]f", "[f",
+  }) do
     assert(vim.fn.maparg(key, "n") ~= "", "missing mapping: " .. key)
   end
 
   assert(vim.fn.maparg("gr", "n") == "", "gr would delay Neovim's native gr* mappings")
   assert(vim.fn.maparg("grr", "n"):find("lsp_references", 1, true), "references mapping was overridden")
   assert(vim.fn.maparg("gcc", "n") ~= "", "native comment mappings are missing")
+  assert(vim.fn.maparg("s", "n", false, true).desc == "Flash", "flash jump is missing")
+  assert(vim.fn.maparg("<C-Space>", "x", false, true).desc == "Flash Treesitter", "flash treesitter is missing")
+  assert(vim.fn.maparg("S", "x", false, true).mode == "x", "visual surround is missing")
+  assert(vim.fn.maparg("S", "x", false, true).desc == nil, "flash replaced visual surround")
+  for _, command in ipairs({ "DirenvExport", "GrugFar", "DiffviewOpen", "Persisted" }) do
+    assert(vim.fn.exists(":" .. command) == 2, "missing command: " .. command)
+  end
+  assert(vim.o.statuscolumn:find("snacks", 1, true), "Snacks statuscolumn is not active")
+  local toggle_lines = vim.fn.maparg(" tl", "n", false, true).callback
+  toggle_lines()
+  assert(vim.diagnostic.config().virtual_lines.current_line and not vim.diagnostic.config().virtual_text)
+  toggle_lines()
+  assert(not vim.diagnostic.config().virtual_lines and vim.diagnostic.config().virtual_text.spacing == 2)
+  local long = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_set_current_buf(long)
+  vim.api.nvim_buf_set_lines(long, 0, -1, false, { string.rep("x", 79) })
+  require("lz.n").trigger_load("smartcolumn-nvim")
+  vim.api.nvim_exec_autocmds("BufEnter", { group = "SmartColumn" })
+  assert(vim.wo.colorcolumn == "", "line-length guide shown for a short file")
+  vim.api.nvim_buf_set_lines(long, 0, -1, false, { string.rep("x", 81) })
+  vim.api.nvim_exec_autocmds("BufEnter", { group = "SmartColumn" })
+  assert(vim.wo.colorcolumn == "80", "line-length guide missing past 80 columns")
+  local toggle_column = vim.fn.maparg(" tc", "n", false, true).callback
+  toggle_column()
+  assert(vim.wo.colorcolumn == "", "line-length guide did not turn off")
+  toggle_column()
+  assert(vim.wo.colorcolumn == "80", "line-length guide did not turn back on")
+
+  local dap = require("dap")
+  for _, ft in ipairs({ "rust", "go", "python" }) do
+    assert(dap.configurations[ft], "missing debug configuration: " .. ft)
+  end
 
   require("lz.n").trigger_load("blink-cmp")
   local blink_config = require("blink.cmp.config")
@@ -55,6 +90,17 @@ local ok, err = xpcall(function()
   harpoon:list():add()
   assert(harpoon:list():length() == 1, "Harpoon did not bookmark the file")
 
+  local code = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_set_current_buf(code)
+  vim.bo[code].filetype = "lua"
+  vim.api.nvim_buf_set_lines(code, 0, -1, false, { "local x = 1", "local function a()", "  return 1", "end" })
+  vim.treesitter.start(code, "lua")
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  vim.fn.maparg("]f", "n", false, true).callback()
+  assert(vim.api.nvim_win_get_cursor(0)[1] == 2, "]f did not jump to the next function")
+  local fn = require("mini.ai").find_textobject("a", "f")
+  assert(fn and fn.from.line == 2 and fn.to.line == 4, "af did not find the function")
+
   local conform = require("conform")
   for _, formatter in ipairs({ "alejandra", "stylua", "prettier" }) do
     assert(conform.get_formatter_info(formatter).available, "missing formatter: " .. formatter)
@@ -70,11 +116,11 @@ local ok, err = xpcall(function()
   assert(not pcall(require, "trouble"), "Trouble should not be installed")
   assert(vim.lsp.config.nixd.settings.nixd.options.nixos, "nixd option completion is missing")
   assert(vim.lsp.config["rust-analyzer"].settings["rust-analyzer"].checkOnSave == false, "cargo check must not run on save")
-  for _, server in ipairs({ "nixd", "gopls", "vscode-json-language-server", "taplo", "fish-lsp", "nushell" }) do
+  for _, server in ipairs({ "nixd", "gopls", "vscode-json-language-server", "taplo", "fish-lsp", "nushell", "typescript-go" }) do
     local cmd = assert(vim.lsp.config[server], "missing LSP configuration: " .. server).cmd
     assert(type(cmd) == "table" and vim.fn.executable(cmd[1]) == 1, "missing LSP: " .. server)
   end
-  assert(vim.tbl_contains(vim.lsp.config["typescript-language-server"].filetypes, "typescriptreact"))
+  assert(vim.tbl_contains(vim.lsp.config["typescript-go"].filetypes, "typescriptreact"))
   for _, executable in ipairs({ "git", "rg", "fd", "chafa", "lazygit", "diff" }) do
     assert(vim.fn.executable(executable) == 1, "missing runtime tool: " .. executable)
   end

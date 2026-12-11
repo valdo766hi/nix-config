@@ -42,6 +42,13 @@ nix run .#neovim
 | `Space a` | Add file to this directory's Harpoon list |
 | `Ctrl+e` (normal mode) | Edit the Harpoon bookmark list |
 | `Space 1`–`Space 4` | Jump to bookmarked files |
+| `s` + label | Flash: jump to any visible position (in visual mode, extends the selection) |
+| `Ctrl+Space` | Flash: select a Treesitter node; repeat to grow |
+| `r` / `R` after an operator | Remote Flash / Treesitter search, e.g. `yr` copies elsewhere without moving |
+| `]]` / `[[` | Next / previous reference of the word under the cursor |
+| `]f` / `[f` | Next / previous function |
+| `]i` / `[i` | Edge of the current indent scope |
+| `Space qs` / `Space ql` | Restore this directory's session / pick a saved session |
 
 Oil: `Enter` opens, `-` goes up, `g.` toggles hidden files, `Ctrl+c` closes.
 Telescope keeps standard text previews and uses Chafa for image previews.
@@ -58,7 +65,8 @@ Ghostty and Kitty (`:checkhealth snacks` for troubleshooting).
 | `Ctrl+d/u` | Half-page scroll, then center the cursor |
 | `n` / `N` | Next / previous match, centered and unfolded |
 | `J` | Join lines without moving the cursor |
-| `Space s` | Substitute the word under the cursor across the file |
+| `Space sw` | Substitute the word under the cursor across the file |
+| `Space sr` | Search and replace across the project (grug-far; visual mode uses the selection) |
 | `J` / `K` in visual mode | Move selected lines down / up and reindent |
 | `<` / `>` in visual mode | Indent and keep the selection |
 | `Space p` in visual mode | Paste without replacing the yank register |
@@ -66,7 +74,9 @@ Ghostty and Kitty (`:checkhealth snacks` for troubleshooting).
 | `ysiw"` | Surround a word with double quotes |
 | `cs"'` / `ds"` | Change double quotes to single / delete surrounding quotes |
 | `S` in visual mode | Surround a selection |
-| `cia` / `cif` | Change an argument / function-call contents (mini.ai) |
+| `cia` / `ciu` | Change an argument / function-call contents (mini.ai) |
+| `vaf` / `cif` / `vac` | Select a function / change its body / select a class (Treesitter) |
+| `vii` / `dai` | Select / delete the current indent scope |
 | `Space u` | Browse persistent, branching undo history |
 | `Esc` | Clear search highlighting |
 
@@ -93,8 +103,33 @@ keeps enclosing code visible in windows tall enough to benefit from it.
 | `Space gS` | Stage the entire buffer |
 | `Space gd` / `Space gD` | Diff the file / compare against the previous revision |
 | `Space gg` | LazyGit floating terminal, integrated with this Neovim instance |
+| `Space gv` / `Space gh` | Review all changes / current file history in Diffview (`q` closes) |
 
-Reset actions discard edits: preview first.
+Reset actions discard edits: preview first. During a merge, `Space gv` opens a
+three-way conflict view.
+
+## Toggles
+
+| Key | Action |
+|-----|--------|
+| `Space th` / `Space td` | Inlay hints / diagnostics |
+| `Space tl` | Full diagnostic messages below the cursor line instead of end-of-line text |
+| `Space tw` / `Space ts` / `Space tn` | Wrap / spelling / relative numbers |
+| `Space tc` | Line-length guide at column 80 (shown only when a line exceeds it; off in Markdown, text, and help) |
+
+## Debugging
+
+Rust (CodeLLDB), Go (Delve), and Python (debugpy) are configured; the debug UI
+opens and closes with the session.
+
+| Key | Action |
+|-----|--------|
+| `Space db` | Toggle breakpoint |
+| `Space dc` | Start or continue |
+| `Space dgj` / `Space dgi` / `Space dgo` | Step over / into / out |
+| `Space dgc` | Run to cursor |
+| `Space dh` / `Space dr` / `Space du` | Hover value / REPL / toggle debug UI |
+| `Space dR` / `Space dq` / `Space d.` | Restart / stop / rerun last session |
 
 ## Completion and snippets
 
@@ -126,13 +161,14 @@ arguments.
 Nix, Rust, Lua, Bash, Fish, Nushell, TypeScript/JavaScript (including TSX/JSX),
 Python, Go, JSON/JSONC, YAML, TOML, and Markdown have syntax support. Native nvf
 presets provide language tools: nixd, rust-analyzer, lua-language-server,
-typescript-language-server, basedpyright, gopls, vscode-json-language-server,
+the TypeScript 7 native language server (`typescript-go`), basedpyright, gopls, vscode-json-language-server,
 yaml-language-server, fish-lsp, the Nushell LSP, and Taplo. nixd completes
 options from this flake's NixOS, nix-darwin, and Home Manager configurations in
 `~/.config/nix`. rust-analyzer does not run `cargo check` on save; run
 `cargo check` or `cargo clippy` for borrow-checker and lint errors. Markdown uses Rumdl for formatting/linting rather than an LSP.
 Project-specific Go and Python linters (golangci-lint, mypy) are intentionally
-not installed globally.
+not installed globally; direnv loads them from a project's `.envrc` (for example
+`use flake`) when Neovim opens it, after `direnv allow`.
 
 Helpful commands: `:ConformInfo`, `:checkhealth`, `:checkhealth snacks`.
 
@@ -144,5 +180,5 @@ nix build .#checks.x86_64-linux.neovim-config --no-link   # Linux
 ```
 
 The smoke test checks startup, mappings, plugin and parser availability,
-completion safety, text/image previews, terminal reuse, and split-preserving
-buffer deletion. It uses a temporary HOME/XDG environment, not your editor state.
+Treesitter text objects, toggles, debug configurations, completion safety,
+text/image previews, terminal reuse, and split-preserving buffer deletion. It uses a temporary HOME/XDG environment, not your editor state.
