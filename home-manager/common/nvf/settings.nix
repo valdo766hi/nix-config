@@ -477,6 +477,25 @@ in {
           })
         end,
       }):map('<leader>tl')
+      Snacks.toggle.new({
+        id = 'smartcolumn',
+        name = 'Line-length guide',
+        get = function()
+          local ok, autocmds = pcall(vim.api.nvim_get_autocmds, { group = 'SmartColumn' })
+          return ok and #autocmds > 0
+        end,
+        set = function(state)
+          if state then
+            require('lz.n').trigger_load('smartcolumn-nvim')
+            require('smartcolumn').setup()
+            vim.api.nvim_exec_autocmds('BufEnter', { group = 'SmartColumn' })
+          else
+            vim.api.nvim_clear_autocmds({ group = 'SmartColumn' })
+            for _, buf in ipairs(vim.api.nvim_list_bufs()) do vim.b[buf].prev_state = nil end
+            for _, win in ipairs(vim.api.nvim_list_wins()) do vim.wo[win].colorcolumn = ''' end
+          end
+        end,
+      }):map('<leader>tc')
     '';
 
     keymaps =
@@ -586,7 +605,7 @@ in {
 
     ui.smartcolumn = {
       enable = true;
-      setupOpts.colorcolumn = "100";
+      setupOpts.colorcolumn = "80";
     };
 
     ui.borders = {
