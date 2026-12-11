@@ -6,7 +6,7 @@
   home.activation.omniwmSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
     settings_dir="$HOME/.config/omniwm"
     run ${pkgs.coreutils}/bin/mkdir -p "$settings_dir/shell"
-    for name in settings.toml shell/shell.toml; do
+    for name in settings.luau shell/shell.luau; do
       settings_file="$settings_dir/$name"
       settings_tmp="$settings_file.nix-tmp"
       run ${pkgs.coreutils}/bin/install -m 600 ${./.}/"$name" "$settings_tmp"

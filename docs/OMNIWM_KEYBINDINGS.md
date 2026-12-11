@@ -5,9 +5,9 @@
 [Documentation index](./README.md) · [Updates and restart](OMNIWM_UPDATES.md)
 
 Managed settings:
-[`home-manager/darwin/omniwm/settings.toml`](../home-manager/darwin/omniwm/settings.toml).
+[`home-manager/darwin/omniwm/settings.luau`](../home-manager/darwin/omniwm/settings.luau).
 
-This reference records the managed OmniWM **0.8.0** shortcuts and selected
+This reference records the managed OmniWM **0.9.0** shortcuts and selected
 unassigned actions. Home Manager replaces the arrow-based focus and move
 bindings with Vim-style keys so macOS can keep `Option + Arrow` for text editing.
 
@@ -27,7 +27,7 @@ display and use OmniWM workspaces for normal navigation.
 
 All shortcuts can be changed in **OmniWM Settings > Keyboard Shortcuts**. Changes made
 only in the GUI last until the next Home Manager activation; persistent changes
-belong in `home-manager/darwin/omniwm/settings.toml`. `Hyper` defaults to the
+belong in `home-manager/darwin/omniwm/settings.luau`. `Hyper` defaults to the
 literal `Control + Option + Shift + Command` chord, and its modifier set is
 configurable. A System Hyper Trigger can map a single key or supported mouse
 button to that chord; leave it set to `None` if it is not needed. Extra mouse

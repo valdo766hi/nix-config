@@ -10,6 +10,22 @@ Do not update OmniWM by running an unreviewed `brew upgrade`. Use the workflow
 below so the tap revision, configuration evaluation, and documentation remain
 reviewable.
 
+## 0.9.0 Compatibility
+
+The pinned cask moves from 0.8.0 to [0.9.0](https://github.com/OmniNull/OmniWM/releases/tag/v0.9.0);
+Apple Silicon and macOS 26 Tahoe requirements are unchanged.
+
+- Settings moved from TOML to Luau: Home Manager now installs
+  [`settings.luau`](../home-manager/darwin/omniwm/settings.luau) and
+  [`shell/shell.luau`](../home-manager/darwin/omniwm/shell/shell.luau). Legacy
+  `.toml` files in `~/.config/omniwm/` are ignored by 0.9.0.
+- OmniWM now follows the macOS system appearance (the App Appearance picker was
+  removed).
+- Move/resize mouse modifier keys were replaced by native macOS titlebar drag
+  and edge resize (`Option` + edge drag resizes from center).
+- IPC uses protocol 23 instead of 22; `omniwmctl` is updated alongside the app
+  (IPC remains disabled in this configuration).
+
 ## 0.8.0 Compatibility
 
 The pinned cask moves from 0.7.6 to [0.8.0](https://github.com/OmniNull/OmniWM/releases/tag/v0.8.0);
@@ -21,7 +37,7 @@ Apple Silicon and macOS 26 Tahoe requirements are unchanged.
   `[niri].resizeStepPercent = 10` preserves the old 10% steps instead of the
   new 5% default.
 - OmniShell replaces the fixed workspace bar. The managed
-  [`shell/shell.toml`](../home-manager/darwin/omniwm/shell/shell.toml) selects Default
+  `shell/shell.toml` (migrated to `shell/shell.luau` in 0.9.0) selects Default
   with only the workspaces widget, a compact 24 pt bar, background opacity 0.1,
   no reserved layout space, and no System Stats button. Profile settings override
   the same keys in `[workspaceBar]`. The renderer is new, so appearance may differ.
@@ -94,10 +110,10 @@ revision against the release reviewed above.
 If upstream default shortcuts changed, update
 [`OMNIWM_KEYBINDINGS.md`](./OMNIWM_KEYBINDINGS.md) in the same change. Confirm
 that the managed
-[`settings.toml`](../home-manager/darwin/omniwm/settings.toml) still decodes with
+[`settings.luau`](../home-manager/darwin/omniwm/settings.luau) still decodes with
 the new release. Home Manager copies it to a writable settings file on every
 activation rather than linking OmniWM directly to the Nix store. It also copies
-`home-manager/darwin/omniwm/shell/shell.toml` to `~/.config/omniwm/shell/shell.toml`.
+`home-manager/darwin/omniwm/shell/shell.luau` to `~/.config/omniwm/shell/shell.luau`.
 
 ## 3. Validate Before Activation
 
