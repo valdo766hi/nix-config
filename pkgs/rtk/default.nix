@@ -3,7 +3,7 @@
   lib,
 }: let
   mkReleaseBinary = callPackage ../mk-release-binary.nix {};
-  version = "1.3.0";
+  version = "1.4.0";
   url = asset: "https://github.com/rtk-ai/rtk/releases/download/v${version}/${asset}";
 in
   mkReleaseBinary {
@@ -12,11 +12,11 @@ in
     sources = {
       x86_64-linux = {
         url = url "rtk-x86_64-unknown-linux-musl.tar.gz";
-        hash = "sha256-ze+EExEVkmoanEKqTsJM2t+sQw11f5BCTTwHh2qoMWM=";
+        hash = "sha256-3oS9NCZtC894t6M8lOYDYRrSnfPqz4zCTOxBFGbRQck=";
       };
       aarch64-darwin = {
         url = url "rtk-aarch64-apple-darwin.tar.gz";
-        hash = "sha256-+BXt5NGSlBUPtNXNa+M3ogB6xiG40/Zp9cnc55lu8TQ=";
+        hash = "sha256-/CnASQMm8aFlKD9cq1oz9BhJ8T8bGuyfFj3KtHFccEQ=";
       };
     };
     installCmd = ''
