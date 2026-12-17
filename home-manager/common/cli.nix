@@ -5,8 +5,6 @@
 }: {
   programs.atuin = {
     enable = true;
-    # Fish integration emits `bind -k up`; shell.nix applies a sed workaround.
-    enableFishIntegration = false;
     settings = {
       enter_accept = true;
       sync.records = true;

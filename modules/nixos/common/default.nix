@@ -12,12 +12,8 @@ in {
       experimental-features = ["nix-command" "flakes"];
       trusted-users = ["root" "rivaldo"];
       auto-optimise-store = true;
-      substituters = ["https://cache.nixos.org"] ++ caches.substituters;
-      trusted-public-keys =
-        [
-          "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        ]
-        ++ caches.trustedPublicKeys;
+      extra-substituters = caches.substituters;
+      extra-trusted-public-keys = caches.trustedPublicKeys;
     };
     gc = {
       automatic = true;
@@ -80,6 +76,8 @@ in {
     enable = true;
     settings = {
       PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
     };
   };
   services.flatpak.enable = true;

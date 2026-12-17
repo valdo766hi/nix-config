@@ -131,10 +131,10 @@ in {
         (
           umask 077
           ${lib.concatStringsSep "\n          " (lib.mapAttrsToList (name: _: ''
-              mkdir -p "$(dirname "$PI_CODING_AGENT_DIR/${name}")"
-              ln -sfn "${configDir}/${name}" "$PI_CODING_AGENT_DIR/${name}"
-            '')
-            files)}
+            mkdir -p "$(dirname "$PI_CODING_AGENT_DIR/${name}")"
+            ln -sfn "${configDir}/${name}" "$PI_CODING_AGENT_DIR/${name}"
+          '')
+          files)}
         )
         exec ${package}/bin/pi "$@"
       '';

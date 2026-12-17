@@ -72,7 +72,7 @@ in {
         error make { msg: $"envsource: file not found: ($file)" }
       }
 
-      for l in (open $file | lines) {
+      for l in (open --raw $file | lines) {
         let line = ($l | str trim)
         if ($line == "" or ($line | str starts-with "#")) {
           continue

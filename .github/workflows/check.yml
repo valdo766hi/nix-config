@@ -46,7 +46,9 @@ jobs:
             --no-link \
             --print-build-logs \
             --accept-flake-config \
+            .#checks.x86_64-linux.cache-sync \
             .#checks.x86_64-linux.configurations \
+            .#checks.x86_64-linux.formatting \
             .#checks.x86_64-linux.rtk \
             .#checks.x86_64-linux.neovim \
             .#checks.x86_64-linux.yazi \
@@ -57,6 +59,7 @@ jobs:
             .#checks.x86_64-linux.pig \
             .#checks.x86_64-linux.pig-config \
             .#checks.x86_64-linux.claude-settings \
+            .#checks.x86_64-linux.codex-config \
             .#checks.x86_64-linux.nushell-config \
             .#checks.x86_64-linux.neovim-config
 

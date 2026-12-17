@@ -11,11 +11,6 @@
       . "${shellSecretsPath}"
     fi
   '';
-  atuinFishInit = pkgs.runCommand "atuin-init.fish" {} ''
-    export HOME="$TMPDIR/home"
-    mkdir -p "$HOME"
-    ${lib.getExe config.programs.atuin.package} init fish | ${lib.getExe pkgs.gnused} 's/-k up/up/g' > "$out"
-  '';
 in {
   home.sessionVariables.NPM_CONFIG_PREFIX = "${config.home.homeDirectory}/.npm-global";
   home.sessionPath = ["${config.home.homeDirectory}/.npm-global/bin"];
@@ -107,8 +102,6 @@ in {
       if test -f "${shellSecretsPath}"
         envsource "${shellSecretsPath}" >/dev/null
       end
-
-      source ${atuinFishInit}
 
       ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
         if test -d /opt/homebrew

@@ -95,6 +95,7 @@
     vicinae-extensions = {
       url = "github:vicinaehq/extensions";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.vicinae.follows = "vicinae";
     };
 
     winapps = {

@@ -52,6 +52,8 @@
       assert equal $env.TEST_DOUBLE "abc'def'" "envsource corrupted double-quoted value"
       assert equal $env.TEST_SINGLE '"xyz"' "envsource corrupted single-quoted value"
       assert equal $env.TEST_NESTED "'inner'" "envsource stripped nested quotes"
+      envsource --quiet ($env.HOME | path join "structured.toml")
+      assert equal $env.TEST_RAW "from-toml-ext" "envsource did not read file as raw text"
       print "nushell startup test passed"
     '';
   in
@@ -71,6 +73,7 @@
       export TEST_SINGLE='"xyz"'
       export TEST_NESTED="'inner'"
       EOF
+      printf 'export TEST_RAW="from-toml-ext"\n' > "$HOME/structured.toml"
       cp ${configFiles."${cfg.programs.nushell.configDir}/config.nu".source} "$XDG_CONFIG_HOME/nushell/config.nu"
       cp ${configFiles."${cfg.programs.nushell.configDir}/env.nu".source} "$XDG_CONFIG_HOME/nushell/env.nu"
       ${testPkgs.lib.concatMapStringsSep "\n" (name: ''
@@ -92,7 +95,7 @@
         ln -s "$XDG_DATA_HOME/nushell/vendor/autoload" "$fallback/vendor/autoload"
       ''}
 
-      for script in ${toString (nushellTests testPkgs)}; do
+      for script in ${testPkgs.lib.escapeShellArgs (nushellTests testPkgs)}; do
         nu --no-config-file "$script"
       done
       startup_out=$(nu --no-history --execute 'try { source ${startupTest}; exit 0 } catch {|err| print --stderr $err.msg; exit 1 }')
@@ -119,11 +122,114 @@
       touch $out
     '';
 
+  mkCodexCheck = testPkgs: profile: let
+    fixtureScript =
+      testPkgs.writeText "codex-config-fixture.sh"
+      profile.config.home.activation.codexConfig.data;
+  in
+    testPkgs.runCommand "check-codex-config" {
+      nativeBuildInputs = [testPkgs.bash testPkgs.python3];
+    } ''
+      python3 - ${fixtureScript} <<'PY'
+      import os
+      import stat
+      import subprocess
+      import sys
+      import tempfile
+      import tomllib
+      from pathlib import Path
+
+      script = sys.argv[1]
+
+      def run_script(home, dry_run=False):
+          env = {"HOME": str(home), "PATH": os.environ["PATH"]}
+          if dry_run:
+              env["DRY_RUN"] = ""
+          return subprocess.run(["bash", script], env=env, capture_output=True, text=True, check=True)
+
+      with tempfile.TemporaryDirectory() as tmp:
+          root = Path(tmp)
+
+          # Missing ~/.codex directory and DRY_RUN
+          fresh = root / "fresh"
+          fresh.mkdir()
+          run_script(fresh, dry_run=True)
+          assert not (fresh / ".codex").exists()
+          run_script(fresh)
+          cfg = fresh / ".codex/config.toml"
+          assert stat.S_IMODE(cfg.stat().st_mode) == 0o600
+          data = tomllib.loads(cfg.read_text())
+          assert data["mcp_servers"]["context7"]["bearer_token_env_var"] == "CONTEXT7_API_KEY"
+          assert data["mcp_servers"]["exa"]["url"] == "https://mcp.exa.ai/mcp"
+
+          # Preserve user keys, comments, and custom servers; idempotent on re-run
+          existing = root / "existing"
+          (existing / ".codex").mkdir(parents=True)
+          ecfg = existing / ".codex/config.toml"
+          ecfg.write_text('# user comment\nmodel = "o3"\n\n[mcp_servers.custom]\nurl = "https://example.com"\n')
+          run_script(existing)
+          once = ecfg.read_text()
+          assert "# user comment" in once
+          edata = tomllib.loads(once)
+          assert edata["model"] == "o3"
+          assert edata["mcp_servers"]["custom"]["url"] == "https://example.com"
+          assert edata["mcp_servers"]["exa"]["url"] == "https://mcp.exa.ai/mcp"
+          run_script(existing)
+          assert ecfg.read_text() == once
+
+          # Replace symlink with writable regular file
+          linked = root / "linked"
+          (linked / ".codex").mkdir(parents=True)
+          target = root / "readonly.toml"
+          target.write_text('model = "keep"\n')
+          lcfg = linked / ".codex/config.toml"
+          lcfg.symlink_to(target)
+          run_script(linked)
+          assert not lcfg.is_symlink()
+          assert tomllib.loads(lcfg.read_text())["model"] == "keep"
+
+          # Skip invalid TOML and non-table mcp_servers without failing activation
+          for name, content in [("invalid", "[broken\n"), ("nontable", 'mcp_servers = "bad"\n')]:
+              bad = root / name
+              (bad / ".codex").mkdir(parents=True)
+              bcfg = bad / ".codex/config.toml"
+              bcfg.write_text(content)
+              res = run_script(bad)
+              assert "warning:" in res.stderr
+              assert bcfg.read_text() == content
+      PY
+      touch $out
+    '';
+
+  mkFormattingCheck = testPkgs: let
+    nixSources = testPkgs.lib.fileset.toSource {
+      root = ../.;
+      fileset = testPkgs.lib.fileset.fileFilter (file: file.hasExt "nix") ../.;
+    };
+  in
+    testPkgs.runCommand "check-formatting" {
+      nativeBuildInputs = [testPkgs.alejandra];
+    } ''
+      alejandra --check ${nixSources}
+      touch $out
+    '';
+
+  mkCacheSyncCheck = testPkgs: let
+    flakeCaches = (import ../flake.nix).nixConfig;
+    caches = import ../caches.nix;
+  in
+    assert flakeCaches."extra-substituters" == caches.substituters;
+    assert flakeCaches."extra-trusted-public-keys" == caches.trustedPublicKeys;
+      testPkgs.runCommand "check-cache-sync" {} "touch $out";
+
   commonChecks = forAllSystems (system: let
     testPkgs = pkgsFor.${system};
     profile = homes.${system};
   in {
+    cache-sync = mkCacheSyncCheck testPkgs;
     claude-settings = mkClaudeCheck testPkgs profile;
+    codex-config = mkCodexCheck testPkgs profile;
+    formatting = mkFormattingCheck testPkgs;
     pi-tools = testPkgs.callPackage ../home-manager/common/pi/check.nix {
       packageSpecs = profile.config.programs.pi-coding-agent.settings.packages;
     };
@@ -150,14 +256,6 @@
     configurations = assert self.nixosConfigurations.thinker.config.system.build.toplevel.drvPath != "";
     assert self.darwinConfigurations."Rivaldos-MacBook-Pro".system.drvPath != "";
       linuxPkgs.runCommand "check-configurations" {} "touch $out";
-
-    cache-sync = let
-      flakeCaches = (import ../flake.nix).nixConfig;
-      caches = import ../caches.nix;
-    in
-      assert flakeCaches."extra-substituters" == caches.substituters;
-      assert flakeCaches."extra-trusted-public-keys" == caches.trustedPublicKeys;
-        linuxPkgs.runCommand "check-cache-sync" {} "touch $out";
 
     inherit (self.packages.x86_64-linux) rtk neovim yazi lazygit pi pig;
 
