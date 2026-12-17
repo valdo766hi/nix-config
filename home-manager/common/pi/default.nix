@@ -104,8 +104,8 @@ in {
       quietStartup = "header";
       tuiMode = "fullscreen";
       fullscreenExitOutput = "resume-hint";
-      defaultProvider = "openai-codex";
-      defaultModel = "gpt-6.2-sol";
+      defaultProvider = "openai";
+      defaultModel = "gpt-6.3-astra";
       transport = "sse";
       hideThinkingBlock = true;
       defaultThinkingLevel = "high";

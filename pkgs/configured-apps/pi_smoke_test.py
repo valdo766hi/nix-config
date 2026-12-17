@@ -17,6 +17,8 @@ try:
         agent = home / ".pi/nix-config/agent"
         settings = json.loads((agent / "settings.json").read_text())
         assert settings["theme"] == "catppuccin-mocha"
+        assert settings["defaultProvider"] == "openai"
+        assert settings["defaultModel"] == "gpt-6.3-astra"
         assert settings["quietStartup"] == "header"
         assert settings["defaultTools"] == ["+codemode"]
         assert settings["compaction"]["enabled"]
@@ -34,8 +36,13 @@ try:
         for name, role in roles.items():
             assert not {"mcp", "intercom"} & set(role["tools"])
             assert "contact_supervisor" in role["tools"]
-            model = "gpt-6-luna" if name in {"scout", "delegate"} else "gpt-6.2-sol"
-            assert role["model"] == f"openai-codex/{model}"
+            if name in {"scout", "delegate"}:
+                model = "gpt-6-luna"
+            elif name in {"researcher", "context-builder"}:
+                model = "gpt-6.2-sol"
+            else:
+                model = "gpt-6.3-astra"
+            assert role["model"] == f"openai/{model}"
         for name in ["scout", "researcher", "context-builder"]:
             assert {"codemode", "mcp:context7", "mcp:exa"} <= set(roles[name]["tools"])
         assert {"codemode", "mcp:exa"} <= set(roles["evidence-auditor"]["tools"])
@@ -51,6 +58,12 @@ try:
         mcp = json.loads((agent / "mcp.json").read_text())
         assert set(mcp["mcpServers"]) == {"context7", "exa"}
         assert mcp["mcpServers"]["context7"]["headers"]["Authorization"] == "Bearer ${CONTEXT7_API_KEY}"
+        plannotator = json.loads((agent / "plannotator.json").read_text())
+        for phase in ("planning", "executing"):
+            assert plannotator["phases"][phase]["model"] == {
+                "provider": "openai",
+                "id": "gpt-6.3-astra",
+            }
         policy = json.loads((agent / "extensions/pi-permission-system/config.json").read_text())
         assert policy["permission"]["path"]["~/.pi/nix-config/agent/npm/*"] == "allow"
         assert policy["permission"]["path"]["*/auth.json*"] == "deny"

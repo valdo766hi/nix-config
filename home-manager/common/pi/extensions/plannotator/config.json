@@ -2,17 +2,17 @@
   "phases": {
     "planning": {
       "model": {
-        "provider": "openai-codex",
-        "id": "gpt-6.1-sol"
+        "provider": "openai",
+        "id": "gpt-6.3-astra"
       },
       "thinking": "high"
     },
     "executing": {
       "model": {
-        "provider": "openai-codex",
-        "id": "gpt-6-luna"
+        "provider": "openai",
+        "id": "gpt-6.3-astra"
       },
-      "thinking": "max"
+      "thinking": "high"
     }
   }
 }

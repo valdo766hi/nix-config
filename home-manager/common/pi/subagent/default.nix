@@ -1,7 +1,7 @@
 {...}: {
   programs.pi-coding-agent.settings.subagents.agentOverrides = {
     scout = {
-      model = "openai-codex/gpt-6-luna";
+      model = "openai/gpt-6-luna";
       thinking = "low";
       defaultContext = "fresh";
       acceptanceRole = "read-only";
@@ -9,7 +9,7 @@
     };
 
     delegate = {
-      model = "openai-codex/gpt-6-luna";
+      model = "openai/gpt-6-luna";
       thinking = "low";
       defaultContext = "fresh";
       acceptanceRole = "read-only";
@@ -17,7 +17,7 @@
     };
 
     researcher = {
-      model = "openai-codex/gpt-6.2-sol";
+      model = "openai/gpt-6.2-sol";
       thinking = "medium";
       defaultContext = "fresh";
       acceptanceRole = "read-only";
@@ -35,7 +35,7 @@
     };
 
     "evidence-auditor" = {
-      model = "openai-codex/gpt-6.2-sol";
+      model = "openai/gpt-6.3-astra";
       thinking = "high";
       defaultContext = "fresh";
       acceptanceRole = "read-only";
@@ -53,7 +53,7 @@
     };
 
     "context-builder" = {
-      model = "openai-codex/gpt-6.2-sol";
+      model = "openai/gpt-6.2-sol";
       thinking = "medium";
       defaultContext = "fresh";
       acceptanceRole = "read-only";
@@ -61,7 +61,7 @@
     };
 
     planner = {
-      model = "openai-codex/gpt-6.2-sol";
+      model = "openai/gpt-6.3-astra";
       thinking = "high";
       defaultContext = "fork";
       acceptanceRole = "read-only";
@@ -69,7 +69,7 @@
     };
 
     worker = {
-      model = "openai-codex/gpt-6.2-sol";
+      model = "openai/gpt-6.3-astra";
       thinking = "high";
       defaultContext = "fork";
       acceptanceRole = "writer";
@@ -77,7 +77,7 @@
     };
 
     reviewer = {
-      model = "openai-codex/gpt-6.2-sol";
+      model = "openai/gpt-6.3-astra";
       thinking = "high";
       defaultContext = "fresh";
       acceptanceRole = "read-only";
@@ -85,7 +85,7 @@
     };
 
     oracle = {
-      model = "openai-codex/gpt-6.2-sol";
+      model = "openai/gpt-6.3-astra";
       thinking = "max";
       defaultContext = "fork";
       acceptanceRole = "read-only";
