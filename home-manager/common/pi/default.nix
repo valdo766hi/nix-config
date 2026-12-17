@@ -108,7 +108,7 @@ in {
       defaultModel = "gpt-6.3-astra";
       transport = "sse";
       hideThinkingBlock = true;
-      defaultThinkingLevel = "high";
+      defaultThinkingLevel = "medium";
       defaultTools = ["+codemode"];
       compaction.enabled = true;
       notices = {
