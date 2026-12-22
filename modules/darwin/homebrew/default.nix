@@ -46,7 +46,7 @@
       "rex-app"
       "telegram"
       "vlc"
-      "cursor"
+      "grok-build-app"
     ];
 
     taps = [

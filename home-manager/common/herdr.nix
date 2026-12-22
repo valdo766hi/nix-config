@@ -17,10 +17,10 @@ in {
   # When mutable, Herdr only notices an edit once the link is touched: `touch -h <link>`.
   xdg.configFile =
     lib.listToAttrs (map (file:
-      lib.nameValuePair "herdr-app/${lib.removePrefix "./" (lib.path.removePrefix ./herdr-app file)}" {
-        source = config.dotfiles.make file;
-      })
-    (lib.filesystem.listFilesRecursive ./herdr-app))
+        lib.nameValuePair "herdr-app/${lib.removePrefix "./" (lib.path.removePrefix ./herdr-app file)}" {
+          source = config.dotfiles.make file;
+        })
+      (lib.filesystem.listFilesRecursive ./herdr-app))
     // {
       "herdr-core/config.toml".text = ''
         shell = ["fish"]

@@ -120,19 +120,19 @@ in {
 
   home.file =
     (lib.mapAttrs' (name: agent:
-      lib.nameValuePair ".claude/agents/${name}.md" {
-        text = ''
-          ---
-          name: ${name}
-          description: ${agent.description}
-          model: ${agent.model}
-          tools: ${lib.concatStringsSep ", " agent.tools}
-          ---
+        lib.nameValuePair ".claude/agents/${name}.md" {
+          text = ''
+            ---
+            name: ${name}
+            description: ${agent.description}
+            model: ${agent.model}
+            tools: ${lib.concatStringsSep ", " agent.tools}
+            ---
 
-          ${agent.prompt}
-        '';
-      })
-    agents)
+            ${agent.prompt}
+          '';
+        })
+      agents)
     // {
       ".claude/CLAUDE.md".text =
         builtins.readFile ../agent-instructions.md

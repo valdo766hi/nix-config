@@ -253,9 +253,10 @@
   });
 
   linuxChecks = {
-    configurations = assert self.nixosConfigurations.thinker.config.system.build.toplevel.drvPath != "";
-    assert self.darwinConfigurations."Rivaldos-MacBook-Pro".system.drvPath != "";
-      linuxPkgs.runCommand "check-configurations" {} "touch $out";
+    configurations =
+      assert self.nixosConfigurations.thinker.config.system.build.toplevel.drvPath != "";
+      assert self.darwinConfigurations."Rivaldos-MacBook-Pro".system.drvPath != "";
+        linuxPkgs.runCommand "check-configurations" {} "touch $out";
 
     inherit (self.packages.x86_64-linux) rtk neovim yazi lazygit pi pig;
 

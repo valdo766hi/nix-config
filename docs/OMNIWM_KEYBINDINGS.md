@@ -7,7 +7,7 @@
 Managed settings:
 [`home-manager/darwin/omniwm/settings.luau`](../home-manager/darwin/omniwm/settings.luau).
 
-This reference records the managed OmniWM **0.9.0** shortcuts and selected
+This reference records the managed OmniWM **0.9.6** shortcuts and selected
 unassigned actions. Home Manager replaces the arrow-based focus and move
 bindings with Vim-style keys so macOS can keep `Option + Arrow` for text editing.
 
@@ -173,11 +173,11 @@ Structural Dwindle moves are unavailable while Overview is open.
 
 ## Sources and Version Drift
 
-- [OmniWM 0.8.0 release](https://github.com/OmniNull/OmniWM/releases/tag/v0.8.0)
-- [Upstream Keyboard Shortcuts tables](https://github.com/OmniNull/OmniWM/blob/v0.8.0/README.md#keyboard-shortcuts)
+- [OmniWM 0.9.6 release](https://github.com/OmniNull/OmniWM/releases/tag/v0.9.6)
+- [Upstream Keyboard Shortcuts guide](https://omniwm.app/guides/keyboard-shortcuts/)
 - [Official Homebrew cask](https://github.com/Homebrew/homebrew-cask/blob/main/Casks/o/omniwm.rb)
 
-This document follows the managed OmniWM 0.8.0 configuration, not every upstream
+This document follows the managed OmniWM 0.9.6 configuration, not every upstream
 action. Unlisted actions remain unassigned unless configured separately. Upstream
 may add actions or change defaults in later releases. Before updating OmniWM,
 follow [OMNIWM_UPDATES.md](./OMNIWM_UPDATES.md), review the release notes and

@@ -10,6 +10,23 @@ Do not update OmniWM by running an unreviewed `brew upgrade`. Use the workflow
 below so the tap revision, configuration evaluation, and documentation remain
 reviewable.
 
+## 0.9.6 Compatibility
+
+The pinned cask moves from 0.9.5 to [0.9.6](https://github.com/OmniNull/OmniWM/releases/tag/v0.9.6);
+Apple Silicon and macOS 26 Tahoe requirements are unchanged.
+
+- No configuration keys were removed or renamed; the managed
+  [`settings.luau`](../home-manager/darwin/omniwm/settings.luau) and
+  [`shell/shell.luau`](../home-manager/darwin/omniwm/shell/shell.luau) remain
+  compatible without changes.
+- Seven optional settings were added (`general.tileSettingsWindow`,
+  `general.workspaceSlideDirection`, `gestures.mouseMoveModifier`,
+  `scratchpads.autoHide`, and `statusBar.{pillStyle, showAllMonitors,
+  showStateBadges}`), all off/default unless configured.
+- `omniwmctl command move <direction>` and Niri consume/expel commands now
+  return `no_change` when the layout does not change (IPC remains disabled in
+  this configuration).
+
 ## 0.9.0 Compatibility
 
 The pinned cask moves from 0.8.0 to [0.9.0](https://github.com/OmniNull/OmniWM/releases/tag/v0.9.0);
