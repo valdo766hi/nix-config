@@ -7,7 +7,6 @@
   inherit (inputs) self;
   linuxPkgs = pkgsFor.x86_64-linux;
   linuxHome = homes.x86_64-linux;
-  linuxFiles = linuxHome.config.home.file;
 
   nushellTests = testPkgs:
     testPkgs.lib.mapAttrsToList (name: profile:
@@ -258,14 +257,7 @@
       assert self.darwinConfigurations."Rivaldos-MacBook-Pro".system.drvPath != "";
         linuxPkgs.runCommand "check-configurations" {} "touch $out";
 
-    inherit (self.packages.x86_64-linux) rtk neovim yazi lazygit pi pig;
-
-    pig-config = linuxPkgs.runCommand "check-pig-config" {nativeBuildInputs = [linuxPkgs.jq];} ''
-      jq -e '.defaultTools == [] and .theme == "catppuccin-mocha" and .defaultProvider == "openai-codex"' ${linuxFiles.".pig/agent/settings.json".source} > /dev/null
-      jq -e '.name == "catppuccin-mocha"' ${linuxFiles.".pig/agent/themes/catppuccin-mocha.json".source} > /dev/null
-      test -s ${linuxFiles.".pig/agent/APPEND_SYSTEM.md".source}
-      touch $out
-    '';
+    inherit (self.packages.x86_64-linux) rtk neovim yazi lazygit pi;
 
     home-profile = linuxHome.activationPackage;
   };

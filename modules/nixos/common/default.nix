@@ -28,6 +28,7 @@ in {
   };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  zramSwap.enable = true;
 
   networking.networkmanager = {
     enable = true;
@@ -43,9 +44,6 @@ in {
   users.users.rivaldo = {
     isNormalUser = true;
     extraGroups = ["wheel" "networkmanager"];
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMJetj70q+Atvrws3WlGgJJrqq4Dvnok5OLHccgwy0Xx rivaldo.silalahi@lintasarta.co.id"
-    ];
   };
 
   programs.firefox.enable = true;

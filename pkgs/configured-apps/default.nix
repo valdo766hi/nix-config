@@ -139,11 +139,4 @@ in {
         exec ${package}/bin/pi "$@"
       '';
     };
-
-  mkPiG = {package}:
-    mkCleanEnvWrapper {
-      name = "pig";
-      inherit package;
-      extraEnv = [''PIG_HOME="$HOME/.pig"''];
-    };
 }

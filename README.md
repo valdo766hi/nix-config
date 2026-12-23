@@ -47,10 +47,6 @@ separate from your normal `~/.pi/agent`; use `/login` to authenticate and provid
 See [portable Pi](home-manager/common/pi/scripts/README.md#portable-pi).
 The root flake also exports Herdr as `nix run github:valdo766hi/nix-config#herdr`.
 
-`nix run .#pig` still uses mutable settings and authentication in `~/.pig`; it
-does not install Home Manager settings. [PiG is currently chat-only](docs/PIG.md),
-with coding tools disabled.
-
 Yazi's package embeds its configuration, but cannot change the calling shell's
 directory. Use the Home Manager `y` wrapper for that. LazyGit embeds its managed
 configuration; Neovim includes its Nix-managed plugins and language tools.
@@ -81,7 +77,7 @@ is no automatic directory scanning or custom module framework.
 | [`home-manager/common/`](home-manager/common/) | Shared packages and tool settings |
 | [`home-manager/nixos/`](home-manager/nixos/) | Linux user settings |
 | [`home-manager/darwin/`](home-manager/darwin/) | macOS user settings |
-| [`pkgs/`](pkgs/) | RTK, PiG, and configured application wrappers |
+| [`pkgs/`](pkgs/) | RTK and configured application wrappers |
 | [`caches.nix`](caches.nix) | Host cache URLs and trusted public keys |
 
 ### One owner per tool
@@ -110,7 +106,6 @@ Start with the [documentation index](docs/README.md), or jump to:
 | Understand agent permissions | [Pi YOLO](docs/PI_YOLO.md) |
 | Audit or update Pi packages | [Pi maintenance scripts](home-manager/common/pi/scripts/README.md) |
 | Use RTK with OpenCode | [RTK integration](docs/RTK_OPENCODE.md) |
-| Try the independent PiG setup | [PiG compatibility](docs/PIG.md) |
 
 ## Secrets
 

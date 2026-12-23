@@ -75,7 +75,6 @@ affected application's config and documented bindings after an update.
 | OmniWM | [Release review and migration procedure](OMNIWM_UPDATES.md) |
 | Pi npm extensions | [Audit-first updater](../home-manager/common/pi/scripts/README.md) |
 | RTK | [Version and archive hashes](RTK_OPENCODE.md#update-rtk) |
-| PiG | Version and archive hashes in [`pkgs/pig/default.nix`](../pkgs/pig/default.nix); reassess compatibility before enabling tools |
 
 Pi's top-level npm pins are declarative, but its installed transitive dependency
 tree under `~/.pi/agent/npm` is mutable and is not locked by `flake.lock`.
@@ -127,8 +126,7 @@ Quit OmniWM before replacing its app bundle, then [reopen it](OMNIWM_UPDATES.md#
 Restart long-running editors and agents after changing their packages.
 
 On `thinker`, after switching to the built-in Niri module, log back into Niri
-and test screen sharing in a browser and a graphical PolicyKit prompt. Keep the
-`niri` flake input available for rollback until both work.
+and test screen sharing in a browser and a graphical PolicyKit prompt.
 
 ## Roll back manually
 
@@ -167,8 +165,7 @@ before attempting a cask downgrade.
   duplicate init commands.
 - **Cache settings disagree:** keep [`caches.nix`](../caches.nix) and the literal
   `flake.nix` `nixConfig` values synchronized. Both hosts trust `root` and
-  `rivaldo`, and Darwin enables `accept-flake-config = true` alongside the
-  global caches.
+  `rivaldo` and configure these caches globally.
 
 ## Linux Flatpak apps
 

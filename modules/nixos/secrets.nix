@@ -7,6 +7,9 @@
     inputs.sops-nix.nixosModules.sops
   ];
 
+  # The age key lives in /home, and secrets are decrypted before regular mounts.
+  fileSystems."/home".neededForBoot = true;
+
   sops = {
     defaultSopsFile = ../../secrets/secrets.yaml;
     age.keyFile = "/home/rivaldo/.config/sops/age/keys.txt";

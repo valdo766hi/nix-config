@@ -25,7 +25,4 @@ in {
     configFile = home.config.home.file."${home.config.xdg.configHome}/lazygit/config.yml".source;
   };
   pi = import ./pi {inherit configuredApps pkgs home;};
-  pig = configuredApps.mkPiG {
-    package = pkgs.local.pig;
-  };
 }

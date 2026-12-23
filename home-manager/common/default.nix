@@ -14,7 +14,6 @@
     ./packages.nix
     ./palette.nix
     ./pi/default.nix
-    ./pig/default.nix
     ./shell.nix
     ./starship.nix
     ./terminals.nix

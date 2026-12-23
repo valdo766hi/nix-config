@@ -56,8 +56,6 @@ jobs:
             .#checks.x86_64-linux.pi \
             .#checks.x86_64-linux.pi-config \
             .#checks.x86_64-linux.pi-tools \
-            .#checks.x86_64-linux.pig \
-            .#checks.x86_64-linux.pig-config \
             .#checks.x86_64-linux.claude-settings \
             .#checks.x86_64-linux.codex-config \
             .#checks.x86_64-linux.nushell-config \

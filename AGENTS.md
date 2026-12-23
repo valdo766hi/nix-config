@@ -60,7 +60,7 @@ This repo manages one NixOS host (`thinker`) and one macOS host (`Rivaldos-MacBo
 - Integrated and standalone Home Manager both use `home-manager/nixos/default.nix` or `home-manager/darwin/default.nix`; each imports `home-manager/home.nix`.
 - External Home Manager modules are imported beside their configuration, not listed in `flake.nix`.
 - `backupFileExtension = "hm-bak"` is enabled.
-- Use `pkgs.local.<name>` for packages under `pkgs/`; never `callPackage` them from modules. They stay namespaced because nixpkgs has its own `rtk` and an unrelated `pig`.
+- Use `pkgs.local.<name>` for packages under `pkgs/`; never `callPackage` them from modules. They stay namespaced because nixpkgs has its own `rtk`.
 - Colors in Nix-generated configs come from `config.palette` (`home-manager/common/palette.nix`, Catppuccin Mocha); do not hard-code hex values in Nix.
 - `config.dotfiles.make ./file` links a file to the checkout at `~/.config/nix` when `dotfiles.mutable` is set (Darwin only), so edits apply without a rebuild; otherwise it is a store copy. New files still need a rebuild.
 - Home Manager prints a `dix` diff of the previous and new generation on every switch.
@@ -69,7 +69,7 @@ This repo manages one NixOS host (`thinker`) and one macOS host (`Rivaldos-MacBo
 - Darwin Home Manager uses `/Users/rivaldo`; NixOS uses `/home/rivaldo`.
 - Current secrets include `shell_secrets`, `ssh_config`, and on NixOS also `winapps_rdp_user` and `winapps_rdp_pass`.
 - External host cache settings are centralized in `caches.nix`. The literal `flake.nix` `nixConfig` values must remain synchronized because flake-level settings cannot import them.
-- Both hosts trust `root` and `rivaldo`; Darwin also enables `accept-flake-config = true`, and devenv and Cachix caches are configured globally.
+- Both hosts trust `root` and `rivaldo`, and the caches in `caches.nix` are configured globally. Do not enable `accept-flake-config`; it lets any flake add its own caches.
 - Homebrew activation intentionally updates and upgrades packages on Darwin.
 
 ## Safe Workflow
